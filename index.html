@@ -6,6 +6,9 @@
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f7f4ec" />
     <link rel="icon" href="data:," />
+    <!-- fetch the tap sound with the page itself, so the first tap
+         already plays with no network wait -->
+    <link rel="preload" href="assets/tap.mp3" as="audio" type="audio/mpeg" />
     <title>CHICKEN Website</title>
     <meta name="description" content="CHICKEN Website" />
     <meta property="og:type" content="website" />
@@ -2890,9 +2893,9 @@
         background:
           linear-gradient(135deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 28%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, .03) 82%, rgba(255, 255, 255, .06) 100%),
           linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01) 42%, rgba(0, 0, 0, .10)),
-          rgba(4, 6, 8, .22) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(1.55) brightness(.88) contrast(1.04) !important;
-        backdrop-filter: blur(20px) saturate(1.55) brightness(.88) contrast(1.04) !important;
+          rgba(4, 6, 8, .5) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(.85) contrast(1.04) !important;
+        backdrop-filter: blur(10px) saturate(1.55) brightness(.85) contrast(1.04) !important;
         border: 1px solid rgba(255, 255, 255, .78) !important;
         box-shadow:
           0 24px 60px rgba(2, 4, 6, .45),
@@ -2914,8 +2917,8 @@
         background:
           linear-gradient(128deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .03) 30%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .05) 100%),
           linear-gradient(180deg, rgba(26, 27, 26, .64), rgba(3, 4, 5, .72)) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(1.5) brightness(.90) !important;
-        backdrop-filter: blur(20px) saturate(1.5) brightness(.90) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(1.5) brightness(.90) !important;
+        backdrop-filter: blur(10px) saturate(1.5) brightness(.90) !important;
       }
     </style>
     <style>
@@ -2967,9 +2970,9 @@
               translation can shorten its own text, never move
               the furniture.
            2. Every window now wears the player's black Liquid
-              Glass, exactly as trialled on #player: the thin
-              black tint rgba(4,6,8,.22) over blur(20px)
-              saturate(1.55) brightness(.88), the full specular
+              Glass, exactly as trialled on #player: the smoked
+              black tint rgba(4,6,8,.5) over blur(36px)
+              saturate(1.55) brightness(.78), the full specular
               rim stack, the whisper sheen on ::before, the tight
               refractive contour on ::after, and the player's own
               title bar (sheen over near-black, bright top edge,
@@ -3014,9 +3017,9 @@
         background:
           linear-gradient(135deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 28%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, .03) 82%, rgba(255, 255, 255, .06) 100%),
           linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01) 42%, rgba(0, 0, 0, .10)),
-          rgba(4, 6, 8, .22) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(1.55) brightness(.88) contrast(1.04) !important;
-        backdrop-filter: blur(20px) saturate(1.55) brightness(.88) contrast(1.04) !important;
+          rgba(4, 6, 8, .5) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(.85) contrast(1.04) !important;
+        backdrop-filter: blur(10px) saturate(1.55) brightness(.85) contrast(1.04) !important;
         border: 1px solid rgba(255, 255, 255, .78) !important;
         box-shadow:
           0 24px 60px rgba(2, 4, 6, .45),
@@ -3046,8 +3049,8 @@
         background:
           linear-gradient(128deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .03) 30%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .05) 100%),
           linear-gradient(180deg, rgba(26, 27, 26, .64), rgba(3, 4, 5, .72)) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(1.5) brightness(.90) !important;
-        backdrop-filter: blur(20px) saturate(1.5) brightness(.90) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(1.5) brightness(.90) !important;
+        backdrop-filter: blur(10px) saturate(1.5) brightness(.90) !important;
         box-shadow:
           inset 0 1px 0 rgba(255, 255, 255, .8),
           inset 0 -2px 0 rgba(111, 227, 165, .9),
@@ -3195,26 +3198,195 @@
         border-radius: 0 0 3px 3px;
       }
     </style>
+    <style>
+      /* ---------- player: zeta plot line under the artist name ----------
+         One small line inside .panel-meta, below the artist, so the
+         order reads title, artist, then this line. The meta column
+         already stands beside the 104px jacket, and title + artist +
+         this line stay well under that height, so the lyrics band and
+         everything below never move; a track with no plot (36.5)
+         hides the line outright.
+         The link wears the site's link colour for the dark glass
+         (the bright red of .win-body a in the FINAL pass), with the
+         plain anchor underline every in-text link keeps. */
+      .panel-plot {
+        margin-top: 2px;
+        font-size: 12px; letter-spacing: .03em; line-height: 1.55;
+        color: rgba(255, 255, 255, .85);
+      }
+      .panel-plot a { color: #ff7161; }
+    </style>
+    <style>
+      /* ---------- FINAL 5: the same glass for the taskbar, the
+         start button and the start menu ----------
+         The windows and the player wear the tinted glass of the
+         FINAL 2 pass — smoked tint rgba(4,6,8,.5) under blur(10px)
+         saturate(1.55) brightness(.85) — but the furniture at the
+         bottom of the screen had been left on older materials:
+         the taskbar on a denser 24px-blur gradient, the start
+         menu on a .66 tint at 24px, and the start button as the
+         one milky-white piece. All three now take the identical
+         background stack and backdrop filter as .win / #player,
+         so the whole desktop reads as one material. Shapes stay:
+         the taskbar keeps its dock rounding and bright top edge,
+         the start button keeps its tab shape (its label flips to
+         white, as all text on this glass is white), and the start
+         menu keeps its frame — its head and foot bands stay
+         near-black, the same title-bar role the windows' bars
+         play against the pane. The task buttons and tray keep
+         their translucent washes: they are furniture on the bar,
+         like the window buttons on a window. */
+      .taskbar, .start-menu {
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 28%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, .03) 82%, rgba(255, 255, 255, .06) 100%),
+          linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01) 42%, rgba(0, 0, 0, .10)),
+          rgba(4, 6, 8, .5) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(.85) contrast(1.04) !important;
+        backdrop-filter: blur(10px) saturate(1.55) brightness(.85) contrast(1.04) !important;
+      }
+      .start-btn {
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 28%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, .03) 82%, rgba(255, 255, 255, .06) 100%),
+          linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01) 42%, rgba(0, 0, 0, .10)),
+          rgba(4, 6, 8, .5) !important;
+        -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(.85) contrast(1.04) !important;
+        backdrop-filter: blur(10px) saturate(1.55) brightness(.85) contrast(1.04) !important;
+        color: #ffffff !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, .65);
+      }
+    </style>
+
+    <style>
+      /* ---------- FINAL 6: the hidden gallery ----------
+         The ring hotspot is a perfectly invisible circular button
+         floating over the wallpaper: no fill, no border, no cursor
+         change, no focus ring, no tap highlight — nothing on
+         screen betrays it. Its position and size are set from
+         script (see placeRingHotspot) so the circle stays glued
+         to the ring painted in balcony.jpg through the same
+         object-fit: cover geometry the picture itself uses,
+         whatever the screen size. It sits above the wallpaper
+         (z 5) but below the desktop icons (z 6) and the window
+         layer (z 10), so a window parked over the ring takes the
+         tap instead, exactly as if the switch were not there. */
+      .ring-hotspot {
+        position: absolute; z-index: 5;
+        left: 0; top: 0; width: 0; height: 0;
+        padding: 0; margin: 0;
+        background: transparent; border: none; border-radius: 50%;
+        cursor: default; outline: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* gallery window: pictures on a grid in the same 3 / 4
+         portrait frames the character cards use, each picture
+         shown whole (object-fit: contain, never cropped) */
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+        gap: 22px 16px;
+      }
+      .gallery-cell {
+        margin: 0;
+        aspect-ratio: 3 / 4;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, .20);
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden;
+      }
+      .gallery-cell img {
+        width: 100%; height: 100%;
+        object-fit: contain; display: block;
+      }
+      .gallery-empty {
+        margin: 26px 0; text-align: center;
+        font-size: 12.5px; letter-spacing: .16em; line-height: 2;
+        color: var(--ink-faint);
+      }
+      /* a multi-page work sits in the grid as one cell: its first
+         page as the cover, made a real button, with a small badge
+         in the corner giving the page count */
+      button.gallery-cell {
+        position: relative;
+        width: 100%; padding: 0;
+        font: inherit; color: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .gallery-badge {
+        position: absolute; right: 8px; bottom: 8px;
+        padding: 3px 9px;
+        background: rgba(10, 14, 18, .62);
+        border: 1px solid rgba(255, 255, 255, .35);
+        border-radius: 999px;
+        color: #fff;
+        font-size: 11px; letter-spacing: .12em; line-height: 1.5;
+        pointer-events: none;
+      }
+      /* the viewer: pressing a cell opens the work in its own
+         window (same glass as every other window); inside, one
+         page shown whole and large, and — for a multi-page
+         work — the pager (prev / page count / next) below */
+      .gallery-reader {
+        display: flex; flex-direction: column;
+        height: 100%; min-height: 0;
+      }
+      .win-viewer .win-body { padding: 14px 16px 16px; }
+      .gallery-pager-btn {
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        color: var(--ink);
+        padding: 9px 16px;
+        font-size: 13px; letter-spacing: .12em;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .gallery-pager-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+      .gallery-pager-btn:disabled { opacity: .38; cursor: default; }
+      .gallery-page-frame {
+        flex: 1; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .gallery-page-img {
+        max-width: 100%; max-height: 100%;
+        object-fit: contain; display: block;
+      }
+      .gallery-reader-nav {
+        flex: none;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 14px; margin-top: 14px;
+      }
+      .gallery-page-count {
+        font-size: 13px; letter-spacing: .18em;
+        color: var(--ink-faint);
+        white-space: nowrap;
+      }
+    </style>
   </head>
   <body>
 
     <!-- ============ ENTRANCE ============ -->
-    <section id="view-entrance" class="stage" aria-label="入口">
+    <section id="view-entrance" class="stage" aria-label="入口" data-i18n-aria="entrance">
       <div class="frame view-2" id="frame">
         <img class="stage-img" id="stage-img" src="assets/mirror-3.jpg" alt="緑のタイルの洗面室で、大きな鏡に掌を押し当てて身を乗り出す、虹色のリボンで白髪を結んだ男性。鏡の中の顔だけがこちらを向いて笑っている。鏡の左側には赤いルージュで「CHECK HERE」と書かれている" />
         <div class="fluor-wash" aria-hidden="true"></div>
-        <button class="hotspot" id="hotspot" type="button" aria-label="鏡に触れて中に入る"></button>
+        <button class="hotspot" id="hotspot" type="button" aria-label="鏡に触れて中に入る" data-i18n-aria="enterMirror"></button>
       </div>
     </section>
 
     <!-- ============ ARCHIVE: DESKTOP ============ -->
-    <main id="view-archive" class="hidden" aria-label="デスクトップ">
+    <main id="view-archive" class="hidden" aria-label="デスクトップ" data-i18n-aria="desktop">
       <img class="desk-wall" src="assets/balcony.jpg" alt="" aria-hidden="true" />
+      <!-- the hidden switch: an invisible circular button over the
+           ring on the man's left hand in the wallpaper. It is
+           positioned from script so it tracks the picture's cover
+           geometry; nothing else on the desktop opens the gallery. -->
+      <button class="ring-hotspot" id="ring-hotspot" type="button" aria-label="🌈🌙gallery.zip を開く" data-i18n-aria="openGalleryWin"></button>
 
-      <div class="icons" id="icons" aria-label="デスクトップのアイコン"></div>
+      <div class="icons" id="icons" aria-label="デスクトップのアイコン" data-i18n-aria="desktopIcons"></div>
       <div class="win-layer" id="win-layer"></div>
 
-      <div class="start-menu hidden" id="start-menu" role="menu" aria-label="スタートメニュー">
+      <div class="start-menu hidden" id="start-menu" role="menu" aria-label="スタートメニュー" data-i18n-aria="startMenu">
         <div class="start-menu-head">
           <span class="sm-user-icon"><img src="assets/jacket-365.jpg" alt="" /></span>
           <div class="sm-user-meta">
@@ -3282,7 +3454,7 @@
         <div class="task-btns" id="task-btns"></div>
         <div class="tray">
           <button class="tray-lang" id="lang-btn" type="button" aria-label="言語を切り替える">JP</button>
-          <div class="tray-times" aria-label="時計">
+          <div class="tray-times" aria-label="時計" data-i18n-aria="clockLabel">
             <span class="tray-clock" id="tray-clock">--:--</span>
             <span class="tray-date" id="tray-date"></span>
           </div>
@@ -3323,9 +3495,10 @@
           <div class="panel-meta">
             <div class="panel-title" id="now-title"><span class="pt-scroll" id="now-title-text">—</span></div>
             <div class="panel-artist" id="now-artist">CHICKEN</div>
+            <div class="panel-plot hidden" id="now-plot"></div>
           </div>
         </div>
-      <div class="player-lyrics" id="now-lyrics" aria-label="歌詞">
+      <div class="player-lyrics" id="now-lyrics" aria-label="歌詞" data-i18n-aria="lyrics">
         <span class="lyric-en" id="lyric-en"></span>
         <span class="lyric-jp" id="lyric-jp"></span>
       </div>
@@ -3362,15 +3535,17 @@
     <script>
 
       /* ---------- UI language: JP -> EN -> KR, cycled from the tray ----------
-         Only UI wording goes through this dictionary: start-menu
-         operations, window chrome labels, the copy button and its
-         done state, room navigation, the folder / music guidance
-         lines, player control labels. Content is never translated:
-         character names, the prompt tags themselves, track titles
-         and lyrics stay exactly as they are, and the entrance
-         names (CHARACTERS / MUSIC / PLAYER) and the filename
-         window titles read the same in every language. The choice
-         persists in localStorage ("poolrooms.lang"). */
+         Every Japanese display string goes through this dictionary:
+         start-menu operations, window chrome labels, the copy button
+         and its done state, room navigation, the folder / music
+         guidance lines, player control labels, character names
+         (CHAR_NAME_TR below), the prompt section headings, Karu's
+         red-cross caution note, the music-card state words and the
+         tray date. Content itself is never translated: the prompt
+         tags, track titles and lyrics stay exactly as they are, and
+         the entrance names (CHARACTERS / MUSIC / PLAYER) and the
+         filename window titles read the same in every language.
+         The choice persists in localStorage ("poolrooms.lang"). */
       var I18N = {
         jp: {
           start: "スタート",
@@ -3381,15 +3556,41 @@
           shutdown: "終了オプション",
           closeAllShort: "窓をすべて閉じる",
           minimize: "最小化", maximize: "最大化", closeWin: "窓を閉じる",
+          restoreSize: "元のサイズに戻す",
           shelve: "タスクバーにしまう",
           copy: "タグをコピー", copied: "コピーしました",
           tagsLabel: "プロンプトタグ",
+          secFull: "全文", secAppearance: "容姿と表情", secOutfit: "服装",
+          secNegative: "ネガティブプロンプト（UC）",
+          redCrossNote: "赤十字が出たら公開せず再生成を",
+          charNav: "前後のキャラクターへ",
           prevRoom: "← 前へ", nextRoom: "次へ →",
           musicFoot: "ジャケットを押すと、その曲が流れます。",
+          nowPlaying: "再生中", selected: "選択中",
+          plotBgm: "zetaプロット『{t}』挿入BGM",
+          plotBgmRemix: "zetaプロット『{t}』挿入BGMアレンジREMIX",
           playPause: "再生／一時停止", prevTrack: "前の曲へ", nextTrack: "次の曲へ",
           seek: "再生位置",
           shuffleOn: "シャッフル：オン", shuffleOff: "シャッフル：オフ",
           repeat: ["リピート：オフ", "リピート：全曲リピート", "リピート：1曲リピート"],
+          openFolderIcon: "CHARACTERSのフォルダを開く",
+          openMusicIcon: "MUSICの窓を開く",
+          openGalleryWin: "🌈🌙gallery.zip を開く",
+          galleryEmpty: "まだ画像はありません。",
+          galleryBack: "← 一覧へ戻る",
+          galleryPrev: "← 前へ",
+          galleryNext: "次へ →",
+          galleryPages: "全{t}ページ",
+          galleryOpen: "漫画を開く",
+          galleryArtOpen: "イラストを大きく見る",
+          openCharWin: "{t} の窓を開く",
+          faceAlt: "{t} の顔",
+          jacketAlt: "{t} のジャケット",
+          playTrack: "{t} を再生",
+          dlTrack: "{t} のMP3をダウンロード",
+          entrance: "入口", enterMirror: "鏡に触れて中に入る",
+          desktop: "デスクトップ", desktopIcons: "デスクトップのアイコン",
+          startMenu: "スタートメニュー", clockLabel: "時計", lyrics: "歌詞",
           langBtn: "言語を切り替える"
         },
         en: {
@@ -3401,15 +3602,41 @@
           shutdown: "Shut Down",
           closeAllShort: "Close all windows",
           minimize: "Minimize", maximize: "Maximize", closeWin: "Close window",
+          restoreSize: "Restore size",
           shelve: "Shelve to taskbar",
           copy: "Copy tags", copied: "Copied",
           tagsLabel: "Prompt tags",
+          secFull: "Full text", secAppearance: "Appearance & expression", secOutfit: "Outfit",
+          secNegative: "Negative prompt (UC)",
+          redCrossNote: "If a red cross appears, do not publish it — regenerate instead.",
+          charNav: "Previous and next characters",
           prevRoom: "← Previous", nextRoom: "Next →",
           musicFoot: "Tap a jacket and that track plays.",
+          nowPlaying: "Playing", selected: "Selected",
+          plotBgm: "Insert BGM for the zeta plot \"{t}\"",
+          plotBgmRemix: "Arranged remix of the insert BGM for the zeta plot \"{t}\"",
           playPause: "Play / pause", prevTrack: "Previous track", nextTrack: "Next track",
           seek: "Playback position",
           shuffleOn: "Shuffle: on", shuffleOff: "Shuffle: off",
           repeat: ["Repeat: off", "Repeat: all", "Repeat: one"],
+          openFolderIcon: "Open the CHARACTERS folder",
+          openMusicIcon: "Open the MUSIC window",
+          openGalleryWin: "Open 🌈🌙gallery.zip",
+          galleryEmpty: "No images yet.",
+          galleryBack: "← Back to list",
+          galleryPrev: "← Previous",
+          galleryNext: "Next →",
+          galleryPages: "{t} pages",
+          galleryOpen: "Open the comic",
+          galleryArtOpen: "View illustration",
+          openCharWin: "Open {t}'s window",
+          faceAlt: "Portrait of {t}",
+          jacketAlt: "Jacket artwork for {t}",
+          playTrack: "Play {t}",
+          dlTrack: "Download {t} (MP3)",
+          entrance: "Entrance", enterMirror: "Touch the mirror to go inside",
+          desktop: "Desktop", desktopIcons: "Desktop icons",
+          startMenu: "Start menu", clockLabel: "Clock", lyrics: "Lyrics",
           langBtn: "Switch UI language"
         },
         kr: {
@@ -3421,15 +3648,41 @@
           shutdown: "종료 옵션",
           closeAllShort: "모든 창 닫기",
           minimize: "최소화", maximize: "최대화", closeWin: "창 닫기",
+          restoreSize: "원래 크기로 복원",
           shelve: "작업 표시줄에 보관",
           copy: "태그 복사", copied: "복사했습니다",
           tagsLabel: "프롬프트 태그",
+          secFull: "전문", secAppearance: "외모와 표정", secOutfit: "의상",
+          secNegative: "네거티브 프롬프트(UC)",
+          redCrossNote: "빨간 십자가가 나오면 공개하지 말고 재생성하세요.",
+          charNav: "이전·다음 캐릭터",
           prevRoom: "← 이전", nextRoom: "다음 →",
           musicFoot: "재킷을 누르면 그 곡이 재생됩니다.",
+          nowPlaying: "재생 중", selected: "선택됨",
+          plotBgm: "zeta 플롯 '{t}' 삽입 BGM",
+          plotBgmRemix: "zeta 플롯 '{t}' 삽입 BGM 어레인지 REMIX",
           playPause: "재생 / 일시정지", prevTrack: "이전 곡", nextTrack: "다음 곡",
           seek: "재생 위치",
           shuffleOn: "셔플: 켬", shuffleOff: "셔플: 끔",
           repeat: ["반복: 끔", "반복: 전체 반복", "반복: 한 곡 반복"],
+          openFolderIcon: "CHARACTERS 폴더 열기",
+          openMusicIcon: "MUSIC 창 열기",
+          openGalleryWin: "🌈🌙gallery.zip 열기",
+          galleryEmpty: "아직 이미지가 없습니다.",
+          galleryBack: "← 목록으로",
+          galleryPrev: "← 이전",
+          galleryNext: "다음 →",
+          galleryPages: "전 {t}페이지",
+          galleryOpen: "만화 열기",
+          galleryArtOpen: "일러스트 크게 보기",
+          openCharWin: "{t}의 창 열기",
+          faceAlt: "{t}의 얼굴",
+          jacketAlt: "{t}의 재킷",
+          playTrack: "{t} 재생",
+          dlTrack: "{t} MP3 다운로드",
+          entrance: "입구", enterMirror: "거울을 만져서 들어가기",
+          desktop: "바탕화면", desktopIcons: "바탕화면 아이콘",
+          startMenu: "시작 메뉴", clockLabel: "시계", lyrics: "가사",
           langBtn: "UI 언어 전환"
         }
       };
@@ -3444,6 +3697,45 @@
         return "jp";
       })();
       function T(key) { return I18N[uiLang][key]; }
+      /* dictionary pattern with one slot: "{t}" is replaced by the
+         character name or track title it wraps */
+      function fmt(key, val) { return T(key).replace("{t}", val); }
+
+      /* ---------- character names per language ----------
+         CHARACTERS keeps the Japanese name as its canonical `name`;
+         every place a name is displayed — folder cards, the detail
+         window's title / taskbar button / hero, the prev-next nav —
+         renders through charName(), so EN / KR show the readings
+         below while JP keeps the original. */
+      var CHAR_NAME_TR = {
+        "ニジ": { en: "Niji", kr: "니지" },
+        "トリィ": { en: "Tory", kr: "토리" },
+        "エクス": { en: "X", kr: "에쿠스" },
+        "メディ": { en: "Medi", kr: "메디" },
+        "カル": { en: "Cal", kr: "카루" },
+        "鍋谷榎": { en: "Enoki Nabeya", kr: "나베야 에노키" },
+        "鍋谷柊": { en: "Hiiragi Nabeya", kr: "나베야 히라기" },
+        "鈴咲蘭": { en: "Ran Suzusaki", kr: "스즈사키 란" },
+        "鈴咲梨奈": { en: "Rina Suzusaki", kr: "스즈사키 리나" }
+      };
+      function charName(c) {
+        if (!c) return "";
+        if (uiLang === "jp") return c.name;
+        var tr = CHAR_NAME_TR[c.name];
+        return (tr && tr[uiLang]) || c.name;
+      }
+      /* the fixed prompt section headings, keyed by their Japanese
+         label as stored in CHARACTERS' tagsSections */
+      var SEC_KEY = {
+        "全文": "secFull",
+        "容姿と表情": "secAppearance",
+        "服装": "secOutfit",
+        "ネガティブプロンプト（UC）": "secNegative"
+      };
+      function secLabel(jpLabel) {
+        var k = SEC_KEY[jpLabel];
+        return k ? T(k) : jpLabel;
+      }
 
       /* エクス (room 002): the prompt is registered in three parts —
          appearance & expression, outfit, and the two joined as the
@@ -4023,7 +4315,11 @@ light blue sneakers,
       /* ---------- tracks: add a song by appending one entry here ----------
          jacket: artwork file, or null for the typographic placeholder sleeve.
          dl:     the filename the browser saves the mp3 under.
-         dur:    display length (m:ss). */
+         dur:    display length (m:ss).
+         plot:   the zeta plot this track is insert BGM for — name is
+                 the plot's own title (never translated), url its
+                 profile page, remix picks the "arranged remix"
+                 wording. Omit it and the player shows no plot line. */
       var TRACKS = [
         {
           title: "36.5", artist: "CHICKEN",
@@ -4033,52 +4329,62 @@ light blue sneakers,
         {
           title: "碧落黄泉", artist: "CHICKEN",
           src: "assets/hekiraku-osen.mp3", jacket: "assets/jacket-hekiraku-osen.jpg",
-          dl: "碧落黄泉.mp3", dur: "2:52"
+          dl: "碧落黄泉.mp3", dur: "2:52",
+          plot: { name: "碧落黄泉【極限】", url: "https://zeta-ai.io/ja/plots/0f67bbf9-6641-4321-85b3-e2ce6c3e8fdc/profile", remix: false }
         },
         {
           title: "碧落黄泉-ﾁｬｲﾆｰｽﾞｽｳｨﾝｸﾞﾀﾞﾌﾞｽﾃREMIX-", artist: "CHICKEN",
           src: "assets/hekiraku-kosen.mp3", jacket: "assets/jacket-hekiraku.jpg",
-          dl: "碧落黄泉-ﾁｬｲﾆｰｽﾞｽｳｨﾝｸﾞﾀﾞﾌﾞｽﾃREMIX-.mp3", dur: "2:16"
+          dl: "碧落黄泉-ﾁｬｲﾆｰｽﾞｽｳｨﾝｸﾞﾀﾞﾌﾞｽﾃREMIX-.mp3", dur: "2:16",
+          plot: { name: "碧落黄泉【極限】", url: "https://zeta-ai.io/ja/plots/0f67bbf9-6641-4321-85b3-e2ce6c3e8fdc/profile", remix: true }
         },
         {
           title: "LOOP IN POOL", artist: "CHICKEN",
           src: "assets/loop-in-pool.mp3", jacket: "assets/jacket-loop.jpg",
-          dl: "LOOP IN POOL.mp3", dur: "2:40"
+          dl: "LOOP IN POOL.mp3", dur: "2:40",
+          plot: { name: "LOOP IN POOL", url: "https://zeta-ai.io/ja/plots/b8cb00eb-b05a-4713-bb48-72a4c93623c0/profile", remix: false }
         },
         {
           title: "LOOP IN POOL -ﾄﾞﾘｰﾑｺｱｼﾞｬｽﾞﾜﾙﾂREMIX-", artist: "CHICKEN",
           src: "assets/loop-in-pool-remix.mp3", jacket: "assets/jacket-loop-remix.jpg",
-          dl: "LOOP IN POOL -ﾄﾞﾘｰﾑｺｱｼﾞｬｽﾞﾜﾙﾂREMIX-.mp3", dur: "2:20"
+          dl: "LOOP IN POOL -ﾄﾞﾘｰﾑｺｱｼﾞｬｽﾞﾜﾙﾂREMIX-.mp3", dur: "2:20",
+          plot: { name: "LOOP IN POOL", url: "https://zeta-ai.io/ja/plots/b8cb00eb-b05a-4713-bb48-72a4c93623c0/profile", remix: true }
         },
         {
           title: "獄樂穢土に花錦", artist: "CHICKEN",
           src: "assets/gokuraku-jodo-ni-hananishiki.mp3", jacket: "assets/jacket-gokuraku.jpg",
-          dl: "獄樂穢土に花錦.mp3", dur: "3:00"
+          dl: "獄樂穢土に花錦.mp3", dur: "3:00",
+          plot: { name: "獄樂穢土に花錦", url: "https://zeta-ai.io/ja/plots/2da150be-ea11-499d-a89f-dbfe99ec829b/profile", remix: false }
         },
         {
           title: "獄樂穢土-穏華-", artist: "CHICKEN",
           src: "assets/gokuraku-edo-onka.mp3", jacket: "assets/jacket-gokuraku-edo.jpg",
-          dl: "獄樂穢土-穏華-.mp3", dur: "3:09"
+          dl: "獄樂穢土-穏華-.mp3", dur: "3:09",
+          plot: { name: "獄樂穢土-穏華-", url: "https://zeta-ai.io/ja/plots/3aee9faf-4e5c-4316-8733-a81156d0a769/profile", remix: false }
         },
         {
           title: "獄樂穢土-罪華-", artist: "CHICKEN",
           src: "assets/gokuraku-edo-zaika.mp3", jacket: "assets/jacket-gokuraku-edo-zaika.jpg",
-          dl: "獄樂穢土-罪華-.mp3", dur: "3:17"
+          dl: "獄樂穢土-罪華-.mp3", dur: "3:17",
+          plot: { name: "獄樂穢土-罪華-【極限IF】", url: "https://zeta-ai.io/ja/plots/870b5cb1-ee43-49c9-86d6-1d83c64e7420/profile", remix: false }
         },
         {
           title: "獄樂穢土-浄華-", artist: "CHICKEN",
           src: "assets/gokuraku-edo-joka.mp3", jacket: "assets/jacket-gokuraku-edo-joka.jpg",
-          dl: "獄樂穢土-浄華-.mp3", dur: "2:59"
+          dl: "獄樂穢土-浄華-.mp3", dur: "2:59",
+          plot: { name: "獄樂穢土 - 浄華 -", url: "https://zeta-ai.io/ja/plots/753b91cd-525f-4250-88cf-fb459af550cc/profile", remix: false }
         },
         {
           title: "獄樂穢土の花筏", artist: "CHICKEN",
           src: "assets/gokuraku-edo-no-hanaikada.mp3", jacket: "assets/jacket-entaku.jpg",
-          dl: "獄樂穢土の花筏.mp3", dur: "3:36"
+          dl: "獄樂穢土の花筏.mp3", dur: "3:36",
+          plot: { name: "獄樂穢土の花筏", url: "https://zeta-ai.io/ja/plots/d6462555-18e6-417f-97e6-fb323fd8d446/profile", remix: false }
         },
         {
           title: "地獄の沙汰も愛次第", artist: "CHICKEN",
           src: "assets/jigoku-no-sata-mo-ai-shidai.mp3", jacket: "assets/jacket-engawa.jpg",
-          dl: "地獄の沙汰も愛次第.mp3", dur: "3:00"
+          dl: "地獄の沙汰も愛次第.mp3", dur: "3:00",
+          plot: { name: "地獄の沙汰も愛次第", url: "https://zeta-ai.io/ja/plots/a3dae5df-be20-4131-9959-ac8673890f61/profile", remix: false }
         }
       ];
 
@@ -4248,7 +4554,8 @@ light blue sneakers,
         var f = document.createElement("button");
         f.type = "button";
         f.className = "dicon";
-        f.setAttribute("aria-label", "CHARACTERSのフォルダを開く");
+        f.setAttribute("aria-label", T("openFolderIcon"));
+        f.setAttribute("data-i18n-aria", "openFolderIcon");
         var ftile = document.createElement("span");
         ftile.className = "dicon-tile";
         ftile.innerHTML = FOLDER_SVG;
@@ -4261,7 +4568,8 @@ light blue sneakers,
         var m = document.createElement("button");
         m.type = "button";
         m.className = "dicon";
-        m.setAttribute("aria-label", "MUSICの窓を開く");
+        m.setAttribute("aria-label", T("openMusicIcon"));
+        m.setAttribute("data-i18n-aria", "openMusicIcon");
         var mtile = document.createElement("span");
         mtile.className = "dicon-tile";
         var note = document.createElement("span");
@@ -4284,13 +4592,15 @@ light blue sneakers,
           var card = document.createElement("button");
           card.type = "button";
           card.className = "char-card";
-          card.setAttribute("aria-label", c.name + " の窓を開く");
+          card.setAttribute("aria-label", fmt("openCharWin", charName(c)));
+          card.setAttribute("data-ccard", i);
           var face = document.createElement("img");
           face.src = "assets/face-" + c.room + ".jpg";
           face.alt = "";
           var nm = document.createElement("span");
           nm.className = "cc-name";
-          nm.textContent = c.name;
+          nm.textContent = charName(c);
+          nm.setAttribute("data-cname", i);
           var foot = document.createElement("span");
           foot.className = "cc-foot";
           var line = document.createElement("span");
@@ -4388,6 +4698,7 @@ light blue sneakers,
       })();
       var DEFAULT_GEOM = {
         folder: { l: 0.015, t: 0.02, w: 0.62, h: 0.78 },
+        gallery: { l: 0.015, t: 0.02, w: 0.62, h: 0.78 },
         player: { l: 0.652, t: 0.45, w: 0.34, h: 0.55 }
       };
       /* the player's content (title bar 42 + jacket row 104 +
@@ -4689,7 +5000,7 @@ light blue sneakers,
         var icRes = b.querySelector(".ic-restore");
         if (icMax) icMax.classList.toggle("hidden", maxed);
         if (icRes) icRes.classList.toggle("hidden", !maxed);
-        b.setAttribute("aria-label", maxed ? "元のサイズに戻す" : "最大化");
+        b.setAttribute("aria-label", maxed ? T("restoreSize") : T("maximize"));
       }
       function toggleMaximize(win) {
         if (win._key === "player") return; /* player size is fixed: no maximize */
@@ -4780,9 +5091,9 @@ light blue sneakers,
       function fillRoomWindow(win, idx) {
         var c = CHARACTERS[idx];
         win._room = idx;
-        win._title.textContent = c.name + ".txt";
-        if (win._tb) win._tb.querySelector("span").textContent = c.name;
-        win.setAttribute("aria-label", c.name);
+        win._title.textContent = charName(c) + ".txt";
+        if (win._tb) win._tb.querySelector("span").textContent = charName(c);
+        win.setAttribute("aria-label", charName(c));
         var body = win._body;
         body.innerHTML = "";
         /* hero: the face as a big square portrait, jacket-style,
@@ -4792,12 +5103,14 @@ light blue sneakers,
         var portrait = document.createElement("img");
         portrait.className = "room-portrait";
         portrait.src = "assets/face-" + c.room + ".jpg";
-        portrait.alt = c.name + " の顔";
+        portrait.alt = fmt("faceAlt", charName(c));
+        portrait.setAttribute("data-cface", idx);
         var meta = document.createElement("div");
         meta.className = "room-hero-meta";
         var name = document.createElement("div");
         name.className = "detail-name room-hero-name";
-        name.textContent = c.name;
+        name.textContent = charName(c);
+        name.setAttribute("data-cname", idx);
         var rule = document.createElement("div");
         rule.className = "detail-rule";
         meta.appendChild(name); meta.appendChild(rule);
@@ -4815,7 +5128,9 @@ light blue sneakers,
         if (c.note) {
           var noteEl = document.createElement("p");
           noteEl.className = "char-note";
-          noteEl.textContent = c.note;
+          /* the caution note's wording lives in the dictionary (its
+             JP entry is the registered text), so EN / KR switch it */
+          noteEl.textContent = T("redCrossNote");
           sheet.appendChild(noteEl);
         }
         function addTagsSection(label, text, fixedLabel) {
@@ -4825,9 +5140,12 @@ light blue sneakers,
           /* fixed section headings (全文 / 容姿と表情 / 服装) use their
              own class so the language refresh, which rewrites every
              .tags-label with the generic "Prompt tags" string, can
-             never overwrite them */
+             never overwrite them; they carry their dictionary key in
+             data-sec instead, so the refresh translates them from
+             the section dictionary */
           thSpan.className = fixedLabel ? "tags-sec-label" : "tags-label";
-          thSpan.textContent = label;
+          thSpan.textContent = fixedLabel ? secLabel(label) : label;
+          if (fixedLabel && SEC_KEY[label]) thSpan.setAttribute("data-sec", SEC_KEY[label]);
           var copyBtn = document.createElement("button");
           copyBtn.type = "button";
           copyBtn.className = "copy-btn";
@@ -4857,15 +5175,19 @@ light blue sneakers,
         }
         var nav = document.createElement("nav");
         nav.className = "room-nav";
-        nav.setAttribute("aria-label", "前後のキャラクターへ");
-        var prevC = CHARACTERS[(idx - 1 + CHARACTERS.length) % CHARACTERS.length];
-        var nextC = CHARACTERS[(idx + 1) % CHARACTERS.length];
+        nav.setAttribute("aria-label", T("charNav"));
+        nav.setAttribute("data-i18n-aria", "charNav");
+        var prevIdx = (idx - 1 + CHARACTERS.length) % CHARACTERS.length;
+        var nextIdx = (idx + 1) % CHARACTERS.length;
+        var prevC = CHARACTERS[prevIdx];
+        var nextC = CHARACTERS[nextIdx];
         var pb = document.createElement("button");
         pb.type = "button"; pb.className = "nav-btn";
         pb.setAttribute("data-nav", "prev");
         pb.appendChild(document.createTextNode(T("prevRoom")));
         var ps = document.createElement("small");
-        ps.textContent = prevC.name;
+        ps.textContent = charName(prevC);
+        ps.setAttribute("data-cname", prevIdx);
         pb.appendChild(ps);
         pb.addEventListener("click", function () { navRoom(win, idx - 1); });
         var nb = document.createElement("button");
@@ -4873,7 +5195,8 @@ light blue sneakers,
         nb.setAttribute("data-nav", "next");
         nb.appendChild(document.createTextNode(T("nextRoom")));
         var ns = document.createElement("small");
-        ns.textContent = nextC.name;
+        ns.textContent = charName(nextC);
+        ns.setAttribute("data-cname", nextIdx);
         nb.appendChild(ns);
         nb.addEventListener("click", function () { navRoom(win, idx + 1); });
         nav.appendChild(pb); nav.appendChild(nb);
@@ -4893,7 +5216,7 @@ light blue sneakers,
       function openRoomWindow(i) {
         var key = "room-" + i;
         if (openWins[key]) { restoreWindow(openWins[key]); return; }
-        var win = createWindow(key, CHARACTERS[i].name + ".txt", CHARACTERS[i].name);
+        var win = createWindow(key, charName(CHARACTERS[i]) + ".txt", charName(CHARACTERS[i]));
         win.classList.add("win-room");
         fillRoomWindow(win, i);
       }
@@ -4919,6 +5242,240 @@ light blue sneakers,
         foot.innerHTML = '<span class="mono">ALL TRACKS BY CHICKEN</span>';
         body.appendChild(foot);
         refreshMusicCards(!audio.paused && !audio.ended);
+      }
+
+      /* ---------- the hidden gallery window ----------
+         A plain window like the others — same glass, same drag /
+         minimize / resize, opened by createWindow — whose body is
+         a grid of picture frames. Each GALLERY_IMAGES entry is one
+         work: a single picture ({ src, alt }) sits in the grid as
+         one cell, while a multi-page work ({ pages: [{ src, alt },
+         …] }) sits in the grid as one cell — its first page as
+         the cover, badged with the page count. Pressing any cell
+         opens that work in its OWN window on the desktop — same
+         glass and controls as every other window, titled with
+         the picture's file name — showing the picture whole and
+         large (object-fit: contain, never cropped); a multi-page
+         work's window carries the pager (prev / next buttons
+         with a "1 / 4" counter, the end buttons disabled at the
+         ends, the title following the current page's file name),
+         a single picture's window is just the picture. Each work
+         keeps its own window: pressing a cell whose window is
+         already open restores that window instead of opening a
+         second one. While the list is empty the gallery window
+         shows only a short note. Nothing on the desktop opens
+         this window except the ring hotspot below: no icon, no
+         start-menu entry, no taskbar shortcut of its own. */
+      var GALLERY_IMAGES = [
+        {
+          pages: [
+            { src: "assets/gallery-manga-1.jpg", alt: "漫画1ページ目：夜の海辺で、レースのヴェールを二人で被って踊る男女" },
+            { src: "assets/gallery-manga-2.jpg", alt: "漫画2ページ目：波打ち際と砂の足跡、夜の海に立つ長髪の女性と、髪を風になびかせる男性" },
+            { src: "assets/gallery-manga-3.jpg", alt: "漫画3ページ目：手を取り合い、額を寄せ合う二人と、瞳に映る笑顔" },
+            { src: "assets/gallery-manga-4.jpg", alt: "漫画4ページ目：指輪のある手を口元に寄せて笑う男性と、首を傾げる女性。「キミってば本当に狡いなぁ」" }
+          ]
+        },
+        { src: "assets/gallery-art-01.jpg", alt: "イラスト：青いモノクロの4コマ。窓辺のコーヒーとケーキ、フォークでケーキを差し出す手、笑う男性と微笑む長髪の女性" },
+        { src: "assets/gallery-art-02.jpg", alt: "イラスト：コマ割りの青いモノクロ。長髪の女性と笑う男性、目のアップ、幼い女の子を抱く女性と隅で困った顔の男性" },
+        { src: "assets/gallery-art-03.jpg", alt: "イラスト：青いモノクロの3コマ。ネクタイを直す手、目元を手で隠す女性、抱き合う二人" },
+        { src: "assets/gallery-art-04.jpg", alt: "イラスト：窓辺に座る長髪の女性の手に口づける、虹色のポニーテールの男性。足元にピンクの花々" },
+        { src: "assets/gallery-art-05.jpg", alt: "イラスト：花々に囲まれたベッドで寄り添う二人。虹色のリボンの男性が笑い、長髪の女性が寄りかかる" },
+        { src: "assets/gallery-art-06.jpg", alt: "イラスト：ピンクの牡丹に囲まれたベッドで、横たわる男性の顔にそっと手を添える長髪の女性" },
+        { src: "assets/gallery-art-07.jpg", alt: "イラスト：緑の水面を進む小舟に乗る二人。白い花畑とブーケ、白いウェディング姿" },
+        { src: "assets/gallery-art-08.jpg", alt: "イラスト：ターコイズの空と海、赤い屋根の町並みを見下ろす二人" },
+        { src: "assets/gallery-art-09.jpg", alt: "イラスト：蝋燭と紫の花々に囲まれ、床に座って振り返る長髪の女性" },
+        { src: "assets/gallery-art-11.jpg", alt: "イラスト：メリーゴーラウンドの馬に乗る二人と、前景の赤い牡丹" },
+        { src: "assets/gallery-art-12.jpg", alt: "イラスト：メリーゴーラウンドで柱を挟んで額を寄せ合う二人" },
+        { src: "assets/gallery-art-13.jpg", alt: "イラスト：赤い晩餐の間、円卓を挟んで向かい合う二人" },
+        { src: "assets/gallery-art-14.jpg", alt: "イラスト：赤い格子窓のエレベーターの中で抱き合う二人" }
+      ];
+      function openGalleryWindow() {
+        var key = "gallery";
+        if (openWins[key]) { restoreWindow(openWins[key]); return; }
+        var win = createWindow(key, "🌈🌙gallery.zip", "🌈🌙gallery.zip");
+        win.classList.add("win-gallery");
+        var body = win._body;
+
+        function showGrid() {
+          body.innerHTML = "";
+          if (!GALLERY_IMAGES.length) {
+            var empty = document.createElement("p");
+            empty.className = "gallery-empty";
+            empty.setAttribute("data-i18n", "galleryEmpty");
+            empty.textContent = T("galleryEmpty");
+            body.appendChild(empty);
+            return;
+          }
+          var grid = document.createElement("div");
+          grid.className = "gallery-grid";
+          GALLERY_IMAGES.forEach(function (g, gi) {
+            if (g.pages && g.pages.length > 1) {
+              var cover = document.createElement("button");
+              cover.type = "button";
+              cover.className = "gallery-cell gallery-cover";
+              cover.setAttribute("aria-label", T("galleryOpen"));
+              cover.setAttribute("data-i18n-aria", "galleryOpen");
+              var cim = document.createElement("img");
+              cim.src = g.pages[0].src;
+              cim.alt = g.pages[0].alt || "";
+              cover.appendChild(cim);
+              var badge = document.createElement("span");
+              badge.className = "gallery-badge";
+              badge.setAttribute("data-gpages", g.pages.length);
+              badge.textContent = fmt("galleryPages", g.pages.length);
+              cover.appendChild(badge);
+              cover.addEventListener("click", function () { openViewerWindow(gi, g); });
+              grid.appendChild(cover);
+            } else {
+              var pg = g.pages ? g.pages[0] : g;
+              var cell = document.createElement("button");
+              cell.type = "button";
+              cell.className = "gallery-cell gallery-art";
+              cell.setAttribute("aria-label", T("galleryArtOpen"));
+              cell.setAttribute("data-i18n-aria", "galleryArtOpen");
+              var im = document.createElement("img");
+              im.src = pg.src;
+              im.alt = pg.alt || "";
+              cell.appendChild(im);
+              cell.addEventListener("click", function () { openViewerWindow(gi, g); });
+              grid.appendChild(cell);
+            }
+          });
+          body.appendChild(grid);
+          body.scrollTop = 0;
+        }
+
+        showGrid();
+      }
+
+      /* ---------- one work, a window of its own ----------
+         Every gallery work opens in its own window, made by the
+         same createWindow as everything else on the desktop —
+         same glass, drag, minimize, maximize, resize, taskbar
+         button — titled with the picture's file name. Inside,
+         the picture stands whole and large; a multi-page work
+         pages within its window, and the title and taskbar
+         label follow the current page's file name. */
+      function galleryFileName(src) {
+        var parts = String(src).split("/");
+        return parts[parts.length - 1];
+      }
+      function openViewerWindow(gi, g) {
+        var pages = g.pages ? g.pages : [g];
+        var key = "viewer-" + gi;
+        if (openWins[key]) { restoreWindow(openWins[key]); return; }
+        var win = createWindow(key, galleryFileName(pages[0].src), galleryFileName(pages[0].src));
+        win.classList.add("win-viewer");
+        /* a generous default size for looking at pictures,
+           unless the visitor already arranged this window */
+        if (!savedGeom[key]) {
+          var desk = winLayer.getBoundingClientRect();
+          if (desk.width && desk.height) {
+            var w = Math.min(680, Math.max(280, desk.width - 16));
+            var h = Math.min(Math.round(desk.height * 0.84), Math.max(240, desk.height - 12));
+            win.style.width = w + "px";
+            win.style.height = h + "px";
+            var lx = parseInt(win.style.left, 10) || 0;
+            var ty = parseInt(win.style.top, 10) || 0;
+            if (lx + w > desk.width - 8) win.style.left = Math.max(8, desk.width - w - 8) + "px";
+            if (ty + h > desk.height - 8) win.style.top = Math.max(8, desk.height - h - 8) + "px";
+          }
+        }
+        var body = win._body;
+        var idx = 0;
+        /* warm the cache so page turns do not wait on the wire */
+        pages.forEach(function (p) { var pre = new Image(); pre.src = p.src; });
+
+        var reader = document.createElement("div");
+        reader.className = "gallery-reader";
+        var frame = document.createElement("div");
+        frame.className = "gallery-page-frame";
+        var img = document.createElement("img");
+        img.className = "gallery-page-img";
+        frame.appendChild(img);
+        reader.appendChild(frame);
+
+        var prev = null, count = null, next = null;
+        if (pages.length > 1) {
+          var nav = document.createElement("div");
+          nav.className = "gallery-reader-nav";
+          prev = document.createElement("button");
+          prev.type = "button";
+          prev.className = "gallery-pager-btn";
+          prev.setAttribute("data-i18n", "galleryPrev");
+          prev.textContent = T("galleryPrev");
+          count = document.createElement("span");
+          count.className = "gallery-page-count";
+          next = document.createElement("button");
+          next.type = "button";
+          next.className = "gallery-pager-btn";
+          next.setAttribute("data-i18n", "galleryNext");
+          next.textContent = T("galleryNext");
+          nav.appendChild(prev); nav.appendChild(count); nav.appendChild(next);
+          reader.appendChild(nav);
+        }
+
+        function render() {
+          img.src = pages[idx].src;
+          img.alt = pages[idx].alt || "";
+          var fn = galleryFileName(pages[idx].src);
+          win._title.textContent = fn;
+          win.setAttribute("aria-label", fn);
+          if (win._tb) { var sp = win._tb.querySelector("span"); if (sp) sp.textContent = fn; }
+          if (count) {
+            count.textContent = (idx + 1) + " / " + pages.length;
+            prev.disabled = idx === 0;
+            next.disabled = idx === pages.length - 1;
+          }
+        }
+        if (prev) prev.addEventListener("click", function () { if (idx > 0) { idx--; render(); } });
+        if (next) next.addEventListener("click", function () { if (idx < pages.length - 1) { idx++; render(); } });
+        render();
+        body.appendChild(reader);
+      }
+
+      /* ---------- the ring: the desktop's hidden switch ----------
+         The wallpaper (assets/balcony.jpg, 1216x832) fills the
+         desktop with object-fit: cover, centred. Painted in it, on
+         the man's left hand where it rests on the railing, is a
+         ring: centre about (781, 529) in image coordinates. The
+         invisible hotspot button is laid over exactly that spot
+         with a radius of about 55 image pixels, un-projected
+         through the same cover geometry the entrance mirror mask
+         uses — scale = max(frameW/1216, frameH/832), overflow
+         cropped symmetrically — so the touch circle stays glued
+         to the ring at any screen size. A ResizeObserver on the
+         wallpaper image keeps it placed through every change of
+         the desktop's shape (window resizes, the player panel
+         docking and freeing the right strip, entering the
+         desktop), and a window resize listener backs it up.
+         Because the hotspot is a real <button>, the usual tap
+         sound and sparkle burst fire on the press through the
+         page-wide listeners, untouched. */
+      var wallImg = document.querySelector(".desk-wall");
+      var ringHotspot = document.getElementById("ring-hotspot");
+      var RING_X = 781, RING_Y = 529, RING_R = 55;
+      var WALL_W = 1216, WALL_H = 832;
+      function placeRingHotspot() {
+        if (!wallImg || !ringHotspot) return;
+        var r = wallImg.getBoundingClientRect();
+        if (!r.width || !r.height) return; /* desktop hidden: keep the last placement */
+        var scale = Math.max(r.width / WALL_W, r.height / WALL_H);
+        var cx = (r.width - WALL_W * scale) / 2 + RING_X * scale;
+        var cy = (r.height - WALL_H * scale) / 2 + RING_Y * scale;
+        var rad = RING_R * scale;
+        ringHotspot.style.left = (cx - rad) + "px";
+        ringHotspot.style.top = (cy - rad) + "px";
+        ringHotspot.style.width = (rad * 2) + "px";
+        ringHotspot.style.height = (rad * 2) + "px";
+      }
+      if (ringHotspot) {
+        ringHotspot.addEventListener("click", function () { openGalleryWindow(); });
+        placeRingHotspot();
+        window.addEventListener("resize", placeRingHotspot);
+        if (window.ResizeObserver && wallImg) {
+          new ResizeObserver(placeRingHotspot).observe(wallImg);
+        }
       }
 
       /* ---------- copy helper (used by each room window's copy button) ---------- */
@@ -4985,6 +5542,33 @@ light blue sneakers,
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
       var nowThumb = document.getElementById("now-thumb");
       var nowThumbPh = document.getElementById("now-thumb-ph");
+      var nowPlot = document.getElementById("now-plot");
+      /* the zeta plot line under the artist name: the wording comes from
+         the dictionary (plotBgm / plotBgmRemix, "{t}" slot), and only
+         the plot name inside it is the link — it opens the plot's
+         profile in a new tab. A track without a plot entry hides
+         the line completely. */
+      function refreshPlotLine() {
+        if (!nowPlot) return;
+        var t = TRACKS[trackIndex];
+        var p = t && t.plot;
+        if (!p) {
+          nowPlot.classList.add("hidden");
+          nowPlot.textContent = "";
+          return;
+        }
+        var parts = T(p.remix ? "plotBgmRemix" : "plotBgm").split("{t}");
+        nowPlot.textContent = "";
+        nowPlot.appendChild(document.createTextNode(parts[0] || ""));
+        var a = document.createElement("a");
+        a.href = p.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = p.name;
+        nowPlot.appendChild(a);
+        if (parts[1]) nowPlot.appendChild(document.createTextNode(parts[1]));
+        nowPlot.classList.remove("hidden");
+      }
       function refreshPlayerUI() {
         var playing = !audio.paused && !audio.ended;
         iconPlay.classList.toggle("hidden", playing);
@@ -4996,6 +5580,7 @@ light blue sneakers,
         fitTitle();
         var artistEl = document.getElementById("now-artist");
         if (artistEl) artistEl.textContent = (TRACKS[trackIndex] && TRACKS[trackIndex].artist) || "";
+        refreshPlotLine();
         var t = TRACKS[trackIndex];
         if (t && t.jacket) {
           nowThumb.src = t.jacket;
@@ -5183,9 +5768,19 @@ light blue sneakers,
         try {
           var now = new Date();
           var tp = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
-          var dp = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(now);
           trayClockEl.textContent = trayPart(tp, "hour") + ":" + trayPart(tp, "minute");
-          trayDateEl.textContent = trayPart(dp, "month") + "月" + trayPart(dp, "day") + "日(" + trayPart(dp, "weekday") + ")";
+          /* the date line follows the UI language: same Tokyo date,
+             each language's own month / day / weekday wording */
+          if (uiLang === "en") {
+            var dpe = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", month: "short", day: "numeric", weekday: "short" }).formatToParts(now);
+            trayDateEl.textContent = trayPart(dpe, "weekday") + ", " + trayPart(dpe, "month") + " " + trayPart(dpe, "day");
+          } else if (uiLang === "kr") {
+            var dpk = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(now);
+            trayDateEl.textContent = trayPart(dpk, "month") + "월 " + trayPart(dpk, "day") + "일(" + trayPart(dpk, "weekday") + ")";
+          } else {
+            var dp = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", weekday: "short" }).formatToParts(now);
+            trayDateEl.textContent = trayPart(dp, "month") + "月" + trayPart(dp, "day") + "日(" + trayPart(dp, "weekday") + ")";
+          }
         } catch (e) {}
       }
       updateClock();
@@ -5197,10 +5792,14 @@ light blue sneakers,
          menu text (data-i18n), aria labels (data-i18n-aria and
          the window chrome classes), and whatever dynamic pieces
          are on screen right now (copy buttons, room nav, the
-         folder / music guidance lines). The choice is saved, so
-         the desktop comes back in the same language. ---------- */
+         folder / music guidance lines, character names wherever
+         they are displayed, the prompt section headings, Karu's
+         caution note, the music cards and the tray date). The
+         choice is saved, so the desktop comes back in the same
+         language. ---------- */
       function applyLang() {
         var d = I18N[uiLang];
+        document.documentElement.lang = uiLang === "jp" ? "ja" : uiLang === "kr" ? "ko" : "en";
         var nodes = document.querySelectorAll("[data-i18n]");
         for (var i = 0; i < nodes.length; i++) {
           var k = nodes[i].getAttribute("data-i18n");
@@ -5234,8 +5833,66 @@ light blue sneakers,
         }
         var hn = document.querySelector(".music-head-note");
         if (hn) hn.textContent = d.musicFoot;
+        /* gallery cover badges: the page count follows the language */
+        var gps = document.querySelectorAll("[data-gpages]");
+        for (var gp = 0; gp < gps.length; gp++) gps[gp].textContent = fmt("galleryPages", gps[gp].getAttribute("data-gpages"));
+        /* character names, wherever they are on screen right now:
+           folder cards, room heroes, the prev / next nav names */
+        var cnodes = document.querySelectorAll("[data-cname]");
+        for (var ci = 0; ci < cnodes.length; ci++) {
+          var cc = CHARACTERS[parseInt(cnodes[ci].getAttribute("data-cname"), 10)];
+          if (cc) cnodes[ci].textContent = charName(cc);
+        }
+        var ccards = document.querySelectorAll("[data-ccard]");
+        for (var cj = 0; cj < ccards.length; cj++) {
+          var cd = CHARACTERS[parseInt(ccards[cj].getAttribute("data-ccard"), 10)];
+          if (cd) ccards[cj].setAttribute("aria-label", fmt("openCharWin", charName(cd)));
+        }
+        var cfaces = document.querySelectorAll("[data-cface]");
+        for (var cf = 0; cf < cfaces.length; cf++) {
+          var ce = CHARACTERS[parseInt(cfaces[cf].getAttribute("data-cface"), 10)];
+          if (ce) cfaces[cf].alt = fmt("faceAlt", charName(ce));
+        }
+        /* open room windows: title bar, taskbar button, dialog label,
+           and the maximize button's stateful aria label */
+        for (var wk in openWins) {
+          var ww = openWins[wk];
+          if (!ww) continue;
+          if (ww._room != null && CHARACTERS[ww._room]) {
+            var wn = charName(CHARACTERS[ww._room]);
+            if (ww._title) ww._title.textContent = wn + ".txt";
+            if (ww._tb) { var wsp = ww._tb.querySelector("span"); if (wsp) wsp.textContent = wn; }
+            ww.setAttribute("aria-label", wn);
+          }
+          if (typeof updateMaxBtn === "function") updateMaxBtn(ww);
+        }
+        /* the fixed prompt section headings and Karu's caution note */
+        var secs = document.querySelectorAll(".tags-sec-label[data-sec]");
+        for (var q = 0; q < secs.length; q++) {
+          var sk = secs[q].getAttribute("data-sec");
+          if (typeof d[sk] === "string") secs[q].textContent = d[sk];
+        }
+        var cnotes = document.querySelectorAll(".char-note");
+        for (var q2 = 0; q2 < cnotes.length; q2++) cnotes[q2].textContent = d.redCrossNote;
+        /* music cards: the aria labels around the (untranslated)
+           track titles, the jacket alts and the state words */
+        if (typeof mgridEl !== "undefined" && mgridEl && typeof refreshMusicCards === "function") {
+          var mcards = mgridEl.children;
+          for (var mi = 0; mi < mcards.length && mi < TRACKS.length; mi++) {
+            var mt = TRACKS[mi];
+            var mpb = mcards[mi].querySelector(".mcard-jacket");
+            if (mpb) mpb.setAttribute("aria-label", fmt("playTrack", mt.title));
+            var mj = mcards[mi].querySelector(".mcard-jacket img");
+            if (mj) mj.alt = fmt("jacketAlt", mt.title);
+            var mdl = mcards[mi].querySelector(".dl-btn");
+            if (mdl) mdl.setAttribute("aria-label", fmt("dlTrack", mt.title));
+          }
+          refreshMusicCards(!audio.paused && !audio.ended);
+        }
+        if (typeof updateClock === "function") updateClock();
         if (typeof refreshShuffleUI === "function") refreshShuffleUI();
         if (typeof refreshRepeatUI === "function") refreshRepeatUI();
+        if (typeof refreshPlotLine === "function") refreshPlotLine();
         var lb = document.getElementById("lang-btn");
         if (lb) { lb.textContent = LANG_BADGE[uiLang]; lb.setAttribute("aria-label", d.langBtn); }
         try { window.localStorage.setItem(LANG_STORE_KEY, uiLang); } catch (e) {}
@@ -5372,7 +6029,7 @@ light blue sneakers,
         if (t.jacket) {
           var img = document.createElement("img");
           img.src = t.jacket;
-          img.alt = t.title + " のジャケット";
+          img.alt = fmt("jacketAlt", t.title);
           return img;
         }
         var ph = document.createElement("span");
@@ -5448,7 +6105,7 @@ light blue sneakers,
           var play = document.createElement("button");
           play.type = "button";
           play.className = "mcard-jacket";
-          play.setAttribute("aria-label", t.title + " を再生");
+          play.setAttribute("aria-label", fmt("playTrack", t.title));
           play.appendChild(jacketNode(t, i));
           play.addEventListener("click", function () {
             if (trackIndex === i && audio.src) {
@@ -5487,7 +6144,7 @@ light blue sneakers,
           dl.href = t.src;
           dl.setAttribute("download", t.dl || "");
           dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="M6 11l6 6 6-6" /><path d="M4 21h16" /></svg><span>DL</span>';
-          dl.setAttribute("aria-label", t.title + " のMP3をダウンロード");
+          dl.setAttribute("aria-label", fmt("dlTrack", t.title));
           foot.appendChild(line); foot.appendChild(dl);
           meta.appendChild(ttl); meta.appendChild(sub); meta.appendChild(foot);
           card.appendChild(play); card.appendChild(meta);
@@ -5504,7 +6161,7 @@ light blue sneakers,
           var isCur = i === trackIndex;
           cards[i].classList.toggle("playing", isCur);
           var st = cards[i].querySelector(".mstate");
-          if (st) st.textContent = isCur ? (playing ? "再生中" : "選択中") : "";
+          if (st) st.textContent = isCur ? (playing ? T("nowPlaying") : T("selected")) : "";
         }
       }
 
@@ -5578,6 +6235,105 @@ light blue sneakers,
 
         document.addEventListener("pointerdown", function (e) {
           burst(e.clientX, e.clientY);
+        }, { passive: true });
+      })();
+    </script>
+    <script>
+      /* ---------- tap click sound ----------
+         The tap sound is the short clip the site owner provided,
+         trimmed to the tap itself (assets/tap.mp3, 0.2 seconds)
+         and played back untouched — no synthesis, no processing.
+         Playback goes through WebAudio: the clip is decoded once
+         into an AudioBuffer and each tap starts a fresh
+         BufferSource, which begins on the audio clock with none
+         of the scheduling latency an <audio> element adds. The
+         file itself is fetched alongside the page (a
+         <link rel="preload"> in the head plus the fetch below)
+         and decoded the moment the bytes arrive: the
+         AudioContext is created up front and simply starts out
+         suspended under the browser's autoplay policy, and
+         decoding works fine while suspended — so the buffer is
+         already held before the first tap, and the first user
+         gesture only has to resume the context for the sound to
+         fire the instant the pointer goes down. It plays only
+         when an actual control
+         is pressed: desktop icons, folder cards, window buttons,
+         copy buttons, the start button and start-menu items,
+         taskbar buttons, player controls, music-room jackets and
+         DL buttons, and the entrance mirror hotspot — in short,
+         real <button> and <a> elements. The trigger is
+         "pointerdown", not "click": the sound lands at the
+         moment of the press instead of waiting for the release.
+         The seek slider is excluded: sliding it is a drag, not
+         a tap. Each tap gets its own BufferSource, so quick
+         successive taps retrigger the clip cleanly, even
+         overlapping. Independent of the sparkle burst above —
+         this adds sound only. */
+      (function () {
+        var ctx = null;        /* AudioContext, created at init below */
+        var tapBuffer = null;  /* decoded AudioBuffer for assets/tap.mp3 */
+        var tapData = null;    /* fetched ArrayBuffer, kept for retries */
+        var decoding = false;
+
+        /* Create the context up front. Under the autoplay policy
+           it starts out suspended — it cannot make sound yet, but
+           decodeAudioData works while suspended, so the clip can
+           be fully decoded before anyone touches the page. The
+           first user gesture then only has to resume it. */
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        } catch (e) { ctx = null; }
+
+        function decodeTap() {
+          if (!ctx || !tapData || tapBuffer || decoding) return;
+          decoding = true;
+          /* decodeAudioData detaches the ArrayBuffer it is given,
+             so hand it a copy and keep the original: if decoding
+             ever fails, a later press can retry from the same
+             bytes instead of the sound dying for the session. */
+          ctx.decodeAudioData(tapData.slice(0), function (buf) {
+            tapBuffer = buf;
+            tapData = null;
+            decoding = false;
+          }, function () { decoding = false; });
+        }
+
+        /* Fetch the clip's bytes right away and decode them as
+           soon as they land, so the buffer is held before the
+           first tap. */
+        try {
+          fetch("assets/tap.mp3")
+            .then(function (r) { return r.arrayBuffer(); })
+            .then(function (buf) { tapData = buf; decodeTap(); })
+            .catch(function () {});
+        } catch (e) { /* sound is decoration; never break the page */ }
+
+        function playTap() {
+          if (!ctx) return;
+          if (ctx.state === "suspended") { ctx.resume(); }
+          if (!tapBuffer) { decodeTap(); return; }
+          try {
+            var src = ctx.createBufferSource();
+            src.buffer = tapBuffer;
+            src.connect(ctx.destination);
+            src.start(0);
+          } catch (e) { /* sound is decoration; never break the tap */ }
+        }
+
+        document.addEventListener("pointerdown", function (e) {
+          /* The first press anywhere resumes the context (the
+             autoplay policy's gesture requirement); the buffer is
+             already decoded by then, so a first press that lands
+             on a control sounds immediately too. */
+          if (ctx && ctx.state === "suspended") { ctx.resume(); }
+          var el = e.target;
+          if (!el || !el.closest) return;
+          var hit = el.closest("button, a");
+          if (!hit) return;
+          if (hit.disabled) return;
+          if (hit.closest && hit.closest(".seek-wrap")) return;
+          playTap();
         }, { passive: true });
       })();
     </script>
