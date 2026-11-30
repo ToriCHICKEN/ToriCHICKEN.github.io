@@ -3716,7 +3716,8 @@
         "鍋谷榎": { en: "Enoki Nabeya", kr: "나베야 에노키" },
         "鍋谷柊": { en: "Hiiragi Nabeya", kr: "나베야 히라기" },
         "鈴咲蘭": { en: "Ran Suzusaki", kr: "스즈사키 란" },
-        "鈴咲梨奈": { en: "Rina Suzusaki", kr: "스즈사키 리나" }
+        "鈴咲梨奈": { en: "Rina Suzusaki", kr: "스즈사키 리나" },
+        "ニック": { en: "Nick", kr: "닉" }
       };
       function charName(c) {
         if (!c) return "";
@@ -4188,6 +4189,65 @@ light blue sneakers,
 2000s (style), heisei girl, nostalgic girly fashion`;
       var RINA_FULL = RINA_APPEARANCE + "\n\n" + RINA_CLOTHING;
 
+      /* ニック (room 009): meat-hair man. Registered 2026-11-30 with the
+         hybrid version — shortened face / clothes / stickers, hair block
+         kept at the full rewritten form so the back hair does not collapse
+         into a single slab of meat. Three-part registration like the
+         others: appearance ends at the body block; clothing carries the
+         suit, the vibe line, the sticker block and the Text block, so
+         FULL reproduces the approved text exactly. */
+      var NICK_APPEARANCE = `adult male, young adult man,
+handsome beautiful man, refined masculine face,
+defined jawline, longer face, pale skin, clean-shaven,
+medium thickness reddish brown eyebrows,
+slightly slanted eyebrows, inner eyebrows slightly raised, outer eyebrows slightly lowered,
+narrow long eyes, half-lidded eyes, heavy upper eyelids, slightly droopy eyes,
+relaxed expression, slight crooked smile, slightly parted lips,
+mole under mouth,
+
+1.4::marbled raw meat hair::,
+1.3::red meat hair::,
+1.2::hair made of raw meat::,
+white fat marbling in hair, glossy raw meat texture,
+marbled meat back hair, medium long hair,
+asymmetrical bangs, hair over one eye,
+wide meat bang covering right eye and right forehead, reaching nose,
+bang flowing from crown over right half of face,
+wavy jagged lower edge of bang,
+front hair merging into long side strand beside face, reaching chest,
+hair swept back on left side, left eye exposed, forehead exposed on left side,
+1.3::smooth falling meat nape hair::,
+1.2::marbled meat nape hair hanging straight down::,
+white fat marbling in nape hair, soft rounded nape tips,
+
+long pointed elf ears,
+
+red eyes,
+
+1.5::gold price tag earring::,
+price tag earring on one ear, two silver hoop earrings on the other ear,
+
+tall, slim, broad shoulders,`;
+      var NICK_CLOTHING = `1.3::pearlescent white suit jacket::,
+pale pink collared dress shirt,
+flowing white and pale pink marbled veins across shirt fabric,
+long glossy red vinyl necktie,
+pearlescent white suit pants,
+silver metallic leather shoes,
+
+supermarket meat aesthetic, eerie handsome butcher mood,
+
+1.4::round sale stickers on jacket::,
+1.3::circular discount stickers::,
+three overlapping round stickers on left chest,
+text, japanese text, english text,
+Three round sale stickers on his left chest: a red oval sticker with white Japanese text, a yellow starburst sticker with red text, and a red starburst sticker with yellow text. Text: 本日のおすすめ品
+
+50% OFF
+
+90% OFF`;
+      var NICK_FULL = NICK_APPEARANCE + "\n\n" + NICK_CLOTHING;
+
       var CHARACTERS = [
         {
           room: "000", name: "ニジ", epithet: "飴リボンの住人",
@@ -4308,6 +4368,18 @@ light blue sneakers,
             { label: "全文", text: RINA_FULL },
             { label: "容姿と表情", text: RINA_APPEARANCE },
             { label: "服装", text: RINA_CLOTHING }
+          ]
+        },
+        {
+          room: "009", name: "ニック", epithet: "",
+          photo: true,
+          profile: [],
+          record: "",
+          tags: "",
+          tagsSections: [
+            { label: "全文", text: NICK_FULL },
+            { label: "容姿と表情", text: NICK_APPEARANCE },
+            { label: "服装", text: NICK_CLOTHING }
           ]
         }
       ];
