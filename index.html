@@ -3362,8 +3362,92 @@
         white-space: nowrap;
       }
     </style>
+    <style>
+      /* ---------- FINAL 7: custom pixel cursors (site-wide) ----------
+         Two 32x32 pixel-art cursors replace the system pointers
+         across the whole site, entrance and desktop alike: the
+         arrow for ordinary ground, the pointing hand over anything
+         pressable. The hotspot is the arrow tip (5, 1) and the
+         fingertip (15, 2); the keyword after each image is the
+         fallback should the image fail to load. Text stays text:
+         text fields and the selectable prompt body (.tags-box)
+         keep the plain I-beam. Window drag bars and resize
+         handles keep their grab / resize cursors — they are drag
+         targets, not press targets. Nothing else changes. */
+      :root {
+        --cursor-arrow: url("assets/cursor-arrow.png") 5 1, auto;
+        --cursor-hand: url("assets/cursor-hand.png") 15 2, pointer;
+      }
+      html, body { cursor: var(--cursor-arrow); }
+      a, button, summary, select, [role="button"],
+      input[type="range"], input[type="checkbox"], input[type="radio"] {
+        cursor: var(--cursor-hand);
+      }
+      /* pressable elements whose own rules set cursor: pointer at
+         class specificity — restated here, later in the cascade,
+         so the pixel hand wins over the system pointer */
+      .mcard-jacket, .seek, .tray-lang, .gallery-pager-btn,
+      button.gallery-cell, .start-menu a.sm-item,
+      .frame.view-2.mask-hot .hotspot {
+        cursor: var(--cursor-hand);
+      }
+      /* the hidden ring switch joins the pressable set */
+      .ring-hotspot { cursor: var(--cursor-hand); }
+      /* not pressable, so the arrow stays: the entrance glass away
+         from the mirror, and disabled controls */
+      .frame.view-2 .hotspot { cursor: var(--cursor-arrow); }
+      .gallery-pager-btn:disabled,
+      .sm-user-icon[aria-disabled="true"] { cursor: var(--cursor-arrow); }
+      /* text entry and text selection keep the I-beam */
+      input[type="text"], input[type="search"], input[type="email"],
+      input[type="password"], input[type="url"], input[type="tel"],
+      input:not([type]), textarea, [contenteditable="true"],
+      .tags-box {
+        cursor: text;
+      }
+    </style>
+    <style>
+      /* ---------- FINAL 8: virtual cursor for touch devices ----------
+         On devices with no mouse (hover: none, coarse pointer) the
+         CSS cursors above never appear, so a single pixel arrow is
+         kept on screen at all times instead. While a finger is on
+         the screen the arrow follows it in real time — its tip on
+         the exact spot — and when the finger lifts it stays at the
+         last position until the next touch. Touching something
+         pressable flashes the pointing hand for a beat, then the
+         arrow returns. It is decoration only: pointer-events none,
+         always on top, and it never shows where a real mouse
+         cursor exists (the script shows it only for touch-capable
+         devices and touch / pen input, never for the mouse). */
+      .vcursor {
+        position: fixed;
+        left: 0; top: 0;
+        width: 32px; height: 32px;
+        pointer-events: none;
+        z-index: 10000;
+        display: none;
+        transition: transform .38s cubic-bezier(.22, .9, .3, 1);
+        will-change: transform;
+      }
+      .vcursor.on { display: block; }
+      .vcursor.snap { transition: none; }
+      /* while a finger is down the arrow must track it without
+         lag, so the glide transition is switched off */
+      .vcursor.tracking { transition: none; }
+      .vcursor img {
+        display: block;
+        width: 100%; height: 100%;
+        image-rendering: pixelated;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .vcursor { transition: none; }
+      }
+    </style>
   </head>
   <body>
+    <!-- virtual cursor (touch devices only; driven by the FINAL 8
+         script at the end of the body) -->
+    <div class="vcursor" id="vcursor" aria-hidden="true"><img id="vcursor-img" src="assets/cursor-arrow.png" alt="" /></div>
 
     <!-- ============ ENTRANCE ============ -->
     <section id="view-entrance" class="stage" aria-label="入口" data-i18n-aria="entrance">
@@ -6407,6 +6491,230 @@ Three round sale stickers on his left chest: a red oval sticker with white Japan
           if (hit.closest && hit.closest(".seek-wrap")) return;
           playTap();
         }, { passive: true });
+      })();
+    </script>
+    <script>
+      /* ---------- FINAL 8: virtual cursor (touch devices only) ----------
+         Where there is no mouse, keep one pixel arrow on screen at
+         all times. It starts parked low at the right, out of the
+         way. While a finger is on the screen the arrow follows it
+         in real time; when the finger lifts, the arrow stays at
+         that last position until the next touch (a tap is just a
+         brief touch, so it ends up parked on the tap point). The
+         arrow's tip — and, for the hand, the fingertip — sits
+         exactly on the finger point, using the same hotspots as
+         the CSS cursors (arrow 5 1, hand 15 2). Touching something
+         pressable flashes the hand for a beat as click feedback,
+         then the arrow returns. "Pressable" is read from the
+         target's computed cursor, so it follows the FINAL 7 rules
+         exactly (including the mirror mask hotspot and disabled
+         controls staying arrows). The element itself never
+         receives a touch: pointer-events none.
+
+         Two fixes over the first version, which could fail to
+         follow on iPad / phones:
+         1. Activation no longer depends solely on
+            "(hover: none) and (pointer: coarse)". iPadOS Safari
+            and in-app webviews often report hover-capable / fine
+            pointers (desktop-class browsing), so that query alone
+            left the cursor switched off and every touch handler
+            early-returned. Load-time activation still uses that
+            query alone (so a touch-capable laptop used with a
+            mouse never grows a parked arrow), but the first real
+            touch activates the cursor on the spot, wherever the
+            query misreported the device.
+         2. Tracking no longer depends solely on pointermove.
+            For touch input the browser claims the gesture for
+            scrolling (almost every element is touch-action: auto)
+            and fires pointercancel after a few pixels, which the
+            old handler read as "finger gone" and stopped dead.
+            Touch Events are listened to as well: passive
+            touchmove keeps firing for the whole drag, scroll
+            included, so the arrow stays glued to the finger.
+            pointercancel from the scroll takeover is ignored
+            while the touch channel is still live. */
+      (function () {
+        var mq = window.matchMedia("(hover: none) and (pointer: coarse)");
+        var el = document.getElementById("vcursor");
+        var img = document.getElementById("vcursor-img");
+        if (!el || !img) return;
+
+        var SRC = { arrow: "assets/cursor-arrow.png", hand: "assets/cursor-hand.png" };
+        var HOT = { arrow: [5, 1], hand: [15, 2] };
+        var mode = "arrow";
+        var x = 0, y = 0, active = false, handTimer = null;
+        var trackId = null; /* pointerId of the finger being followed */
+        var touchId = null; /* identifier of the touch being followed */
+
+        function hasTouch() {
+          return mq.matches ||
+            ("ontouchstart" in window) ||
+            (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
+        }
+
+        /* warm the hand image so the first flash is instant */
+        var warm = new Image();
+        warm.src = SRC.hand;
+
+        function place() {
+          var h = HOT[mode];
+          el.style.transform = "translate(" + (x - h[0]) + "px, " + (y - h[1]) + "px)";
+        }
+        function setMode(next) {
+          if (mode !== next) {
+            mode = next;
+            img.src = SRC[next];
+          }
+          place();
+        }
+        function park() {
+          /* initial resting spot: lower right, clear of the
+             desktop's taskbar and tray */
+          x = window.innerWidth - 64;
+          y = window.innerHeight - 112;
+          el.classList.add("snap");
+          place();
+          /* drop the no-transition flag after this frame so the
+             parked position never animates in from the corner */
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+              el.classList.remove("snap");
+            });
+          });
+        }
+        function activate() {
+          if (active) return;
+          active = true;
+          el.classList.add("on");
+          park();
+        }
+        function deactivate() {
+          if (hasTouch()) return; /* a touch screen stays a touch screen */
+          active = false;
+          trackId = null;
+          touchId = null;
+          el.classList.remove("tracking");
+          if (handTimer) { window.clearTimeout(handTimer); handTimer = null; }
+          setMode("arrow");
+          el.classList.remove("on");
+        }
+
+        /* shared begin / move / end for both input channels */
+        function begin(nx, ny, target) {
+          if (!active) {
+            /* first touch on a device the media query misread:
+               switch on right here, appearing at the touch point
+               itself instead of gliding in from the parked spot */
+            active = true;
+            el.classList.add("on");
+            el.classList.add("snap");
+            x = nx; y = ny;
+            place();
+            window.requestAnimationFrame(function () {
+              el.classList.remove("snap");
+            });
+          }
+          /* from here until the finger lifts, the arrow tracks it
+             with no glide lag */
+          el.classList.add("tracking");
+          x = nx;
+          y = ny;
+          var pressable = false;
+          if (target && target.nodeType === 1) {
+            try {
+              pressable = window.getComputedStyle(target).cursor.indexOf("cursor-hand") !== -1;
+            } catch (err) { /* fall back to arrow-only feedback */ }
+          }
+          if (pressable) {
+            setMode("hand");
+            if (handTimer) window.clearTimeout(handTimer);
+            handTimer = window.setTimeout(function () { setMode("arrow"); }, 220);
+          } else {
+            if (handTimer) { window.clearTimeout(handTimer); handTimer = null; }
+            setMode("arrow");
+          }
+        }
+        function move(nx, ny) {
+          x = nx;
+          y = ny;
+          place();
+        }
+        function end() {
+          /* the finger is gone: the arrow stays exactly where it
+             was last seen, glide transition restored for park() */
+          trackId = null;
+          touchId = null;
+          el.classList.remove("tracking");
+        }
+
+        /* --- pointer channel (mouse is ignored: it has the real
+           FINAL 7 cursor; touch and pen drive the virtual one) --- */
+        window.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse") return;
+          if (trackId !== null || touchId !== null) return; /* one finger leads */
+          trackId = e.pointerId;
+          begin(e.clientX, e.clientY, e.target);
+        }, { capture: true, passive: true });
+
+        window.addEventListener("pointermove", function (e) {
+          if (!active || trackId === null || e.pointerId !== trackId) return;
+          move(e.clientX, e.clientY);
+        }, { capture: true, passive: true });
+
+        window.addEventListener("pointerup", function (e) {
+          if (trackId !== null && e.pointerId === trackId && touchId === null) end();
+        }, { capture: true, passive: true });
+        window.addEventListener("pointercancel", function (e) {
+          /* a scroll takeover cancels the pointer mid-drag while
+             the finger is still down; the touch channel below is
+             still reporting, so only stand down when it is not */
+          if (touchId !== null) { trackId = null; return; }
+          if (trackId !== null && e.pointerId === trackId) end();
+        }, { capture: true, passive: true });
+
+        /* --- touch channel: the reliable one on iOS / Android.
+           All listeners are passive, so page and window scrolling
+           are never blocked; touchmove keeps arriving for the
+           entire drag, which is what keeps the arrow following. --- */
+        function leadTouch(list) {
+          for (var i = 0; i < list.length; i++) {
+            if (touchId === null || list[i].identifier === touchId) return list[i];
+          }
+          return null;
+        }
+        window.addEventListener("touchstart", function (e) {
+          if (touchId !== null) return; /* one finger leads; extras ignored */
+          var t = leadTouch(e.changedTouches);
+          if (!t) return;
+          touchId = t.identifier;
+          begin(t.clientX, t.clientY, e.target);
+        }, { capture: true, passive: true });
+        window.addEventListener("touchmove", function (e) {
+          if (!active || touchId === null) return;
+          var t = leadTouch(e.touches);
+          if (!t) return;
+          if (!el.classList.contains("tracking")) el.classList.add("tracking");
+          move(t.clientX, t.clientY);
+        }, { capture: true, passive: true });
+        function touchEnd(e) {
+          if (touchId === null) return;
+          for (var i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === touchId) { end(); return; }
+          }
+        }
+        window.addEventListener("touchend", touchEnd, { capture: true, passive: true });
+        window.addEventListener("touchcancel", touchEnd, { capture: true, passive: true });
+
+        if (mq.matches) activate();
+        if (mq.addEventListener) {
+          mq.addEventListener("change", function (e) {
+            if (e.matches) activate(); else deactivate();
+          });
+        } else if (mq.addListener) {
+          mq.addListener(function (e) {
+            if (e.matches) activate(); else deactivate();
+          });
+        }
       })();
     </script>
   </body>
