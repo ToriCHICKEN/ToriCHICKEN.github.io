@@ -3445,6 +3445,7 @@
     </style>
   </head>
   <body>
+
     <!-- virtual cursor (touch devices only; driven by the FINAL 8
          script at the end of the body) -->
     <div class="vcursor" id="vcursor" aria-hidden="true"><img id="vcursor-img" src="assets/cursor-arrow.png" alt="" /></div>
@@ -3801,7 +3802,9 @@
         "鍋谷柊": { en: "Hiiragi Nabeya", kr: "나베야 히라기" },
         "鈴咲蘭": { en: "Ran Suzusaki", kr: "스즈사키 란" },
         "鈴咲梨奈": { en: "Rina Suzusaki", kr: "스즈사키 리나" },
-        "ニック": { en: "Nick", kr: "닉" }
+        "カルヴァドス": { en: "Calvados", kr: "칼바도스" },
+        "鷲尾 隆": { en: "Takashi Washio", kr: "와시오 타카시" },
+        "紅鶴 焔": { en: "Homura Benizuru", kr: "베니즈루 호무라" }
       };
       function charName(c) {
         if (!c) return "";
@@ -4273,64 +4276,205 @@ light blue sneakers,
 2000s (style), heisei girl, nostalgic girly fashion`;
       var RINA_FULL = RINA_APPEARANCE + "\n\n" + RINA_CLOTHING;
 
-      /* ニック (room 009): meat-hair man. Registered 2026-11-30 with the
-         hybrid version — shortened face / clothes / stickers, hair block
-         kept at the full rewritten form so the back hair does not collapse
-         into a single slab of meat. Three-part registration like the
-         others: appearance ends at the body block; clothing carries the
-         suit, the vibe line, the sticker block and the Text block, so
-         FULL reproduces the approved text exactly. */
-      var NICK_APPEARANCE = `adult male, young adult man,
-handsome beautiful man, refined masculine face,
-defined jawline, longer face, pale skin, clean-shaven,
-medium thickness reddish brown eyebrows,
-slightly slanted eyebrows, inner eyebrows slightly raised, outer eyebrows slightly lowered,
-narrow long eyes, half-lidded eyes, heavy upper eyelids, slightly droopy eyes,
-relaxed expression, slight crooked smile, slightly parted lips,
-mole under mouth,
+      /* カルヴァドス (room 009): same three-part registration —
+         full text, appearance & expression (from the head through
+         the build line "tall, slim build, … long legs"), and outfit
+         (from "1.5::cream sheer blouse …" to the end). The UC is
+         empty, so no UC section is registered. */
+      var CALVADOS_APPEARANCE = `1boy, solo, young adult male, beautiful man
 
-1.4::marbled raw meat hair::,
-1.3::red meat hair::,
-1.2::hair made of raw meat::,
-white fat marbling in hair, glossy raw meat texture,
-marbled meat back hair, medium long hair,
-asymmetrical bangs, hair over one eye,
-wide meat bang covering right eye and right forehead, reaching nose,
-bang flowing from crown over right half of face,
-wavy jagged lower edge of bang,
-front hair merging into long side strand beside face, reaching chest,
-hair swept back on left side, left eye exposed, forehead exposed on left side,
-1.3::smooth falling meat nape hair::,
-1.2::marbled meat nape hair hanging straight down::,
-white fat marbling in nape hair, soft rounded nape tips,
+1.5::beautiful adult man, long face::
+soft defined jawline, gentle chin, pale skin, faint blush on the cheeks
+reddish eyeshadow on the upper eyelids and outer corners, black winged eyeliner
+1.4::long narrow eyes, amber eyes::
+long thick eyelashes, heavy elegant upper lids
+thin arched reddish-brown eyebrows, soft drawn makeup brows in a color matching the hair
+straight nose
+1.4::deep red lipstick, glossy lips::
+well-defined lip outline, shiny gloss highlights on the lips, soft plump lips
+elegant smile, one corner of the mouth raised, small beauty marks under both eyes, one under each eye
+flamboyant elegant expression, graceful feminine charm
 
-long pointed elf ears,
+1.5::high ponytail::
+1.4::ribbon-like ponytail::
+1.3::flat wide hair strands::
+deep red glossy hair, top hair with soft volume
+ponytail hair attached at the ribbon tie on the back of the head, rising high above the head, then falling down beside the shoulder
+1.4::continuous apple peel strips, very loose wide spiral, widely spaced coils::
+soft relaxed droop, gentle sagging spiral curve
+red outer side, creamy ivory inner side, apple peel bands only in the ponytail
+long ponytail to the waist, gradient tips fading to pale golden yellow
+1.4::hair falling straight down at the front, soft bangs falling over forehead, bangs reaching eyebrows::
+1.5::long sidelocks reaching the chest, falling in front of the shoulders::
+two thin straight strands, one in front of each ear, normal hair
 
-red eyes,
+1.5::white soft fabric ribbon bow::
+tied at the base of the ponytail, matte soft cloth
+glossy deep red nail polish on his fingernails
 
-1.5::gold price tag earring::,
-price tag earring on one ear, two silver hoop earrings on the other ear,
+tall, slim build, broad chest, thick pectoral muscles, long legs`;
+      var CALVADOS_CLOTHING = `1.5::cream sheer blouse tucked into the trousers::
+1.4::frilled shoulder straps like a maid apron, shaped like piped whipped cream::
+large cream ribbon bow at the base of the neckline
+layered cream jabot frills down the center of the chest, multiple wide horizontal ruffle folds, overlapping layers, each frill edged in deep red
+very long sheer sleeves, arms faintly visible through the sleeves, sleeves ending at the wrists, hands fully visible
+small deep red bow on each cuff
 
-tall, slim, broad shoulders,`;
-      var NICK_CLOTHING = `1.3::pearlescent white suit jacket::,
-pale pink collared dress shirt,
-flowing white and pale pink marbled veins across shirt fabric,
-long glossy red vinyl necktie,
-pearlescent white suit pants,
-silver metallic leather shoes,
+1.5::single braided leather belt::
+fox-brown leather, rich golden brown, warm amber tones, woven braided leather straps
+the only belt around the waist, covering the blouse hem and the top edge of the trousers, large gold buckle at the front center
 
-supermarket meat aesthetic, eerie handsome butcher mood,
+1.3::solid toasted brown flared trousers::
+bell-bottom flared legs, full length trousers, smooth trouser fabric
+1.6::open slit lace-up sides on the trousers::
+long open slits up the outer side of each leg, skin visible through the slits
+thick golden-brown leather cords laced diagonally across the open slits, wide spacing between the crossings, like pie lattice
+laces through eyelets along the slit edges, tied in small bows at the top of the slits
 
-1.4::round sale stickers on jacket::,
-1.3::circular discount stickers::,
-three overlapping round stickers on left chest,
-text, japanese text, english text,
-Three round sale stickers on his left chest: a red oval sticker with white Japanese text, a yellow starburst sticker with red text, and a red starburst sticker with yellow text. Text: 本日のおすすめ品
+2.0::glossy deep red stiletto high heels::
+1.5::thin pin heels, needle-thin stiletto heels::
+pointed toe pumps, ankle straps
 
-50% OFF
+apple pie patissier, flamboyant elegant aura`;
+      var CALVADOS_FULL = CALVADOS_APPEARANCE + "\n\n" + CALVADOS_CLOTHING;
 
-90% OFF`;
-      var NICK_FULL = NICK_APPEARANCE + "\n\n" + NICK_CLOTHING;
+      /* 鷲尾 隆 (room 010): same three-part registration —
+         full text, appearance & expression (from the head through
+         the eye-colour block "vivid orange eyes, cold gaze,
+         natural eyelashes"), and outfit (from
+         "1.6::open black suit jacket::" to the end). The UC is
+         empty, so no UC section is registered. */
+      var LUCIEN_APPEARANCE = `boy, solo, adult man in his mid-twenties, handsome man
+
+pale skin
+masculine long face
+strong jawline
+thin eyebrows far apart and high above the eyes
+narrow elongated drooping eyes, tareme, outer corners of the eyes lowered, half-lidded eyes
+eyes not smiling
+cold inscrutable fearless smile
+closed mouth
+
+1.45::white medium hair, black inner hair under the white outer layer::
+1.35::smooth white hair lying flat along the head, hair falling straight down::
+1.3::center part, parted bangs falling forward and covering the sides of the forehead, bangs reaching the eyebrows, hair framing the face::
+black hair peeking at the parting and nape
+longer hair at the nape, hair reaching the shoulders at the back
+hair tips pointing downward
+human ears visible
+
+1.5::single dangling earring on one earlobe::
+medium brown barred feather charm
+
+broad shoulders, muscular build, narrow waist, long legs
+
+vivid orange eyes, cold gaze, natural eyelashes`;
+      var LUCIEN_CLOTHING = `1.6::open black suit jacket::
+brown and white patterned shirt unbuttoned at the chest
+black slacks
+orange socks
+black dress shoes`;
+      var LUCIEN_FULL = LUCIEN_APPEARANCE + "\n\n" + LUCIEN_CLOTHING;
+
+      /* 紅鶴 焔 (room 011): two full-text versions are registered —
+         the tongue-out version and the tongue-in version. The
+         appearance & expression and outfit sections are split from
+         the tongue-in version: appearance runs from the head
+         through the eye-colour block "golden yellow eyes, sharp
+         gaze, natural eyelashes", and outfit runs from
+         "1.3::cropped transparent pvc vinyl jacket, clear plastic
+         jacket::" to the end. */
+      var HOMURA_FULL_TONGUE = `boy, solo, adult man in his twenties, handsome man
+
+pale skin
+slim long face
+thin pink eyebrows
+1.3::narrow drooping eyes::
+playful open grin
+fang, tongue out
+
+1.4::pink short hair::
+1.35::layered pink hair::
+1.3::bangs falling over the forehead::
+black hair tips
+short side hair, short nape hair
+
+1.45::pink feather earring::
+feather earring on one ear
+
+tall slim build, narrow waist, toned abdomen, long legs
+
+golden yellow eyes, sharp gaze, natural eyelashes
+
+1.3::cropped transparent pvc vinyl jacket, clear plastic jacket::
+fully see-through vinyl
+glossy plastic texture
+stiff vinyl folds
+sharp reflective highlights
+neon pink trim
+semi-transparent neon pink edges
+jacket collar
+open jacket
+long sleeves
+white cropped tank top
+clipped hem
+exposed midriff
+silver chain necklace
+black underwear waistband visible
+white baggy low-rise pants
+black belt
+black straps
+glossy white chunky sneakers
+translucent neon pink bubble sole
+iridescent glossy plastic details
+
+playful street fashion`;
+      var HOMURA_APPEARANCE = `boy, solo, adult man in his twenties, handsome man
+
+pale skin
+slim long face
+thin pink eyebrows
+1.3::narrow drooping eyes::
+playful grin
+open-mouth smile
+
+1.4::pink short hair::
+1.35::layered pink hair::
+1.3::bangs falling over the forehead::
+black hair tips
+short side hair, short nape hair
+
+1.45::pink feather earring::
+feather earring on one ear
+
+tall slim build, narrow waist, toned abdomen, long legs
+
+golden yellow eyes, sharp gaze, natural eyelashes`;
+      var HOMURA_CLOTHING = `1.3::cropped transparent pvc vinyl jacket, clear plastic jacket::
+fully see-through vinyl
+glossy plastic texture
+stiff vinyl folds
+sharp reflective highlights
+neon pink trim
+semi-transparent neon pink edges
+jacket collar
+open jacket
+long sleeves
+white cropped tank top
+clipped hem
+exposed midriff
+silver chain necklace
+black underwear waistband visible
+white baggy low-rise pants
+black belt
+black straps
+glossy white chunky sneakers
+translucent neon pink bubble sole
+iridescent glossy plastic details
+
+playful street fashion`;
+      var HOMURA_FULL = HOMURA_APPEARANCE + "\n\n" + HOMURA_CLOTHING;
+      var HOMURA_UC = `leather jacket, leather texture, fabric jacket`;
 
       var CHARACTERS = [
         {
@@ -4455,15 +4599,41 @@ Three round sale stickers on his left chest: a red oval sticker with white Japan
           ]
         },
         {
-          room: "009", name: "ニック", epithet: "",
+          room: "009", name: "カルヴァドス", epithet: "",
           photo: true,
           profile: [],
           record: "",
           tags: "",
           tagsSections: [
-            { label: "全文", text: NICK_FULL },
-            { label: "容姿と表情", text: NICK_APPEARANCE },
-            { label: "服装", text: NICK_CLOTHING }
+            { label: "全文", text: CALVADOS_FULL },
+            { label: "容姿と表情", text: CALVADOS_APPEARANCE },
+            { label: "服装", text: CALVADOS_CLOTHING }
+          ]
+        },
+        {
+          room: "010", name: "鷲尾 隆", epithet: "",
+          photo: true,
+          profile: [],
+          record: "",
+          tags: "",
+          tagsSections: [
+            { label: "全文", text: LUCIEN_FULL },
+            { label: "容姿と表情", text: LUCIEN_APPEARANCE },
+            { label: "服装", text: LUCIEN_CLOTHING }
+          ]
+        },
+        {
+          room: "011", name: "紅鶴 焔", epithet: "",
+          photo: true,
+          profile: [],
+          record: "",
+          tags: "",
+          tagsSections: [
+            { label: "全文（ベロ出し版）", text: HOMURA_FULL_TONGUE },
+            { label: "全文（ベロなし版）", text: HOMURA_FULL },
+            { label: "容姿と表情", text: HOMURA_APPEARANCE },
+            { label: "服装", text: HOMURA_CLOTHING },
+            { label: "ネガティブプロンプト（UC）", text: HOMURA_UC }
           ]
         }
       ];
