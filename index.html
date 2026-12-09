@@ -321,6 +321,11 @@
         white-space: pre-wrap;
       }
       .tags-box + .tags-head { margin-top: 30px; }
+      .tags-link {
+        margin: 14px 0 0;
+        font-size: 14.5px; line-height: 1.9; letter-spacing: .04em;
+      }
+      .tags-link + .tags-head { margin-top: 30px; }
       .char-note {
         margin: 0 0 6px;
         border: 1px solid rgba(255, 130, 105, .85);
@@ -3805,7 +3810,10 @@
         "カルヴァドス": { en: "Calvados", kr: "칼바도스" },
         "鷲尾 隆": { en: "Takashi Washio", kr: "와시오 타카시" },
         "紅鶴 焔": { en: "Homura Benizuru", kr: "베니즈루 호무라" },
-        "ニック": { en: "Nick", kr: "닉" }
+        "ニック": { en: "Nick", kr: "닉" },
+        "佘云锦": { en: "She Yunjin", kr: "셔윈진" },
+        "佘景和": { en: "She Jinghe", kr: "셔징허" },
+        "承福": { en: "Chengfu", kr: "청푸" }
       };
       function charName(c) {
         if (!c) return "";
@@ -4532,6 +4540,171 @@ Three round sale stickers on his left chest: a red oval sticker with white Japan
 90% OFF`;
       var NICK_FULL = NICK_APPEARANCE + "\n\n" + NICK_CLOTHING;
 
+      /* 佘云锦 (room 013): the prompt is registered three times —
+         the NAI version, the version without the LoRA, and the
+         version for use with the LoRA — each in three parts (full
+         text, appearance & expression, outfit), plus a LoRA
+         section that only links out to the PixAI LoRA page.
+         No UC section is registered. */
+      var YUNJIN_NAI_APPEARANCE = `1man, male focus, adult male, man in his late twenties, handsome man,
+
+pale skin, long face, sharp jawline,
+narrow eyes, heavy upper eyelids,
+relaxed grin, open mouth smile, fangs visible,
+confident expression,
+
+golden eyes, gold irises,
+
+1.4::short black hair::,
+1.3::jet black hair::,
+1.3::messy short hair::,
+bangs falling over forehead, hair strands over eyes,
+swept side hair, short nape hair,
+
+1.5::long orange tassel earring::,
+tassel earring on one ear, long tassel earring,
+multiple silver ear piercings,
+
+tall male, lean muscular build,`;
+      var YUNJIN_NAI_CLOTHING = `1.4::coat on shoulders::,
+1.3::long black coat::,
+long coat draped over shoulders, black coat,
+iridescent green snake scale pattern on coat lining only,
+glossy snake scale lining, coat lining visible,
+frog buttons on coat front, frog buttons on coat cuffs,
+black satin dress shirt, open collar shirt, shirt partly unbuttoned,
+1.5::glossy green brocade necktie::,
+gold woven auspicious cloud pattern on necktie,
+chinese cloud pattern necktie, jacquard brocade necktie,
+satin necktie, silver tie pin,
+black wide trousers, black belt, silver belt buckle,
+black leather shoes,
+
+black snake tattoo on side of neck,
+elegant, gentle aura, mafia style`;
+      var YUNJIN_NAI_FULL = YUNJIN_NAI_APPEARANCE + "\n\n" + YUNJIN_NAI_CLOTHING;
+      var YUNJIN_APPEARANCE = `1man, male focus, adult male, man in his late twenties, handsome man,
+pale skin, long face, sharp jawline,
+narrow eyes, heavy upper eyelids,
+relaxed grin, open mouth smile, fangs visible,
+confident expression,
+golden eyes, gold irises,
+(short black hair:1.4),
+(jet black hair:1.3),
+(messy short hair:1.3),
+bangs falling over forehead, hair strands over eyes,
+swept side hair, short nape hair,
+(long orange tassel earring:1.5),
+tassel earring on one ear, long tassel earring,
+multiple silver ear piercings,
+tall male, lean muscular build,`;
+      var YUNJIN_CLOTHING = `(coat on shoulders:1.4),
+(long black coat:1.3),
+long coat draped over shoulders, black coat,
+iridescent green snake scale pattern on coat lining only,
+glossy snake scale lining, coat lining visible,
+chinese knot buttons on coat front, chinese knot buttons on coat cuffs,
+braided pankou knot clasps,
+black satin dress shirt, open collar shirt, shirt partly unbuttoned,
+(glossy green brocade necktie:1.5),
+gold woven auspicious cloud pattern on necktie,
+chinese cloud pattern necktie, jacquard brocade necktie,
+satin necktie, silver tie pin,
+black wide trousers, black belt, silver belt buckle,
+black leather shoes,
+black snake tattoo on side of neck,
+elegant, gentle aura, mafia style`;
+      var YUNJIN_FULL = YUNJIN_APPEARANCE + "\n" + YUNJIN_CLOTHING;
+      var YUNJIN_LORA_APPEARANCE = `sheyunjin_torioc, a man in his late twenties with short messy black hair, golden half-lidded eyes, a fang grin, a single long orange tassel earring, and a snake tattoo on the side of his neck,`;
+      var YUNJIN_LORA_CLOTHING = `wearing a black long coat draped over his shoulders with an iridescent green snake-scale lining and chinese knot buttons on the front and cuffs, a black satin shirt, a glossy green brocade necktie with a gold auspicious cloud pattern and a silver tie pin, black wide trousers, a black belt, and black leather shoes`;
+      var YUNJIN_LORA_FULL = `sheyunjin_torioc, a man in his late twenties with short messy black hair, golden half-lidded eyes, a fang grin, a single long orange tassel earring, and a snake tattoo on the side of his neck, wearing a black long coat draped over his shoulders with an iridescent green snake-scale lining and chinese knot buttons on the front and cuffs, a black satin shirt, a glossy green brocade necktie with a gold auspicious cloud pattern and a silver tie pin, black wide trousers, a black belt, and black leather shoes`;
+
+      /* 佘景和 (room 014): same three-part registration —
+         full text, appearance & expression, and outfit. No UC
+         section is registered. */
+      var JINGHE_APPEARANCE = `1man, male focus, adult male, handsome man,
+
+brown skin, warm brown skin tone, long face, sharp jawline,
+narrow eyes, soft gaze, relaxed eyebrows,
+gentle smile, small closed smile, calm expression,
+soft expression,
+
+golden eyes, gold irises,
+
+1.4::short white hair::,
+1.3::silver white hair::,
+1.3::messy short hair::,
+bangs falling over forehead, hair strands over eyes,
+swept side hair, short nape hair,
+
+1.5::long green tassel earring::,
+tassel earring on one ear, long tassel earring,
+multiple silver ear piercings,
+
+tall male, lean muscular build,`;
+      var JINGHE_CLOTHING = `1.4::coat on shoulders::,
+1.3::long white coat::,
+long coat draped over shoulders, white coat,
+iridescent orange snake scale pattern on coat lining only,
+glossy snake scale lining, coat lining visible,
+chinese knot buttons on coat front, knotted button fasteners on coat cuffs,
+white satin dress shirt, open collar shirt, shirt partly unbuttoned,
+1.5::glossy orange brocade necktie::,
+gold woven auspicious cloud pattern on necktie,
+chinese cloud pattern necktie, jacquard brocade necktie,
+satin necktie, silver tie pin,
+white wide trousers, black belt, silver belt buckle,
+white leather shoes,
+
+black snake tattoo on side of neck,
+elegant, gentle aura, mafia style`;
+      var JINGHE_FULL = JINGHE_APPEARANCE + "\n\n" + JINGHE_CLOTHING;
+
+      /* 承福 (room 015): same three-part registration —
+         full text, appearance & expression, and outfit. No UC
+         section is registered. */
+      var CHENGFU_APPEARANCE = `boy, solo, male focus,
+adult, handsome, 1.3::man in his late twenties::,
+long face, sharp jawline, defined facial bones,
+1.5::smiling closed eyes::,
+1.4::crescent eyes::,
+1.3::arched eyelids::,
+1.2::snake-like eyes::,
+1.3::open mouth smile::, laughing, grin,
+1.4::jagged teeth::, shark teeth, sharp teeth, teeth visible,
+
+black eyes, no highlights,
+
+1.4::black hair::,
+1.4::straight hair::,
+1.3::short hair::,
+1.3::hair above the shoulders::,
+1.3::smooth hair::,
+1.2::bangs::,
+1.2::bangs at eye level::,
+1.1::flat hair::,
+hair between eyes,
+hair over ears,
+1.5::short back hair ending at the nape, trimmed nape, exposed neck::,
+hair at the back cut short above the collar,
+-1.5::flyaway hair::,
+-1.4::messy hair::,
+-1.3::spiked hair::,
+-1.2::voluminous hair::,
+
+1.3::tall male::, slender build, slim body, narrow shoulders, long limbs,`;
+      var CHENGFU_CLOTHING = `1.4::black long outer robe::,
+black wide-sleeved robe worn open, red robe lining, red vertical sash panel across chest, gold cloud embroidery on red sash,
+talisman papers attached to robe shoulder, talisman papers on robe hem,
+white mandarin collar shirt, chinese knot button at collar, long sleeves, wide white cuffs with knot buttons,
+layered necklaces, long green jade bead necklace, silver longevity lock pendant, small bells on pendant,
+black wide belt, green and red striped belt, gold ring buckle,
+hanging red waist strap, small bell ornament at waist, scroll tube ornaments at waist,
+black wide trousers, rolled-up cuffs, talisman charm at ankle,
+black boots,
+chinese exorcist style, dark fantasy taoist aesthetic`;
+      var CHENGFU_FULL = CHENGFU_APPEARANCE + "\n\n" + CHENGFU_CLOTHING;
+
       var CHARACTERS = [
         {
           room: "000", name: "ニジ", epithet: "飴リボンの住人",
@@ -4702,6 +4875,49 @@ Three round sale stickers on his left chest: a red oval sticker with white Japan
             { label: "全文", text: NICK_FULL },
             { label: "容姿と表情", text: NICK_APPEARANCE },
             { label: "服装", text: NICK_CLOTHING }
+          ]
+        },
+        {
+          room: "013", name: "佘云锦", epithet: "",
+          photo: true,
+          profile: [],
+          record: "",
+          tags: "",
+          tagsSections: [
+            { label: "全文（NAI用）", text: YUNJIN_NAI_FULL },
+            { label: "容姿と表情（NAI用）", text: YUNJIN_NAI_APPEARANCE },
+            { label: "服装（NAI用）", text: YUNJIN_NAI_CLOTHING },
+            { label: "全文（LoRAなし）", text: YUNJIN_FULL },
+            { label: "容姿と表情（LoRAなし）", text: YUNJIN_APPEARANCE },
+            { label: "服装（LoRAなし）", text: YUNJIN_CLOTHING },
+            { label: "全文（LoRA使用時）", text: YUNJIN_LORA_FULL },
+            { label: "容姿と表情（LoRA使用時）", text: YUNJIN_LORA_APPEARANCE },
+            { label: "服装（LoRA使用時）", text: YUNJIN_LORA_CLOTHING },
+            { label: "LoRA", link: "https://pixai.art/ja/model/2086745954820192369", linkText: "PixAI LoRAページ" }
+          ]
+        },
+        {
+          room: "014", name: "佘景和", epithet: "",
+          photo: true,
+          profile: [],
+          record: "",
+          tags: "",
+          tagsSections: [
+            { label: "全文", text: JINGHE_FULL },
+            { label: "容姿と表情", text: JINGHE_APPEARANCE },
+            { label: "服装", text: JINGHE_CLOTHING }
+          ]
+        },
+        {
+          room: "015", name: "承福", epithet: "",
+          photo: true,
+          profile: [],
+          record: "",
+          tags: "",
+          tagsSections: [
+            { label: "全文", text: CHENGFU_FULL },
+            { label: "容姿と表情", text: CHENGFU_APPEARANCE },
+            { label: "服装", text: CHENGFU_CLOTHING }
           ]
         }
       ];
@@ -5560,9 +5776,33 @@ Three round sale stickers on his left chest: a red oval sticker with white Japan
           tags.textContent = text;
           sheet.appendChild(th); sheet.appendChild(tags);
         }
+        /* a section that carries a link instead of prompt text:
+           just the heading and the link itself — no copy button,
+           no text box. The anchor takes the site's red link color
+           from the .win-body a rule. */
+        function addLinkSection(label, url, linkText) {
+          var th = document.createElement("div");
+          th.className = "tags-head";
+          var thSpan = document.createElement("span");
+          thSpan.className = "tags-sec-label";
+          thSpan.textContent = secLabel(label);
+          if (SEC_KEY[label]) thSpan.setAttribute("data-sec", SEC_KEY[label]);
+          th.appendChild(thSpan);
+          var p = document.createElement("p");
+          p.className = "tags-link";
+          var a = document.createElement("a");
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = linkText;
+          p.appendChild(a);
+          sheet.appendChild(th); sheet.appendChild(p);
+        }
         if (c.tagsSections) {
           for (var si = 0; si < c.tagsSections.length; si++) {
-            addTagsSection(c.tagsSections[si].label, c.tagsSections[si].text, true);
+            var sec = c.tagsSections[si];
+            if (sec.link) addLinkSection(sec.label, sec.link, sec.linkText);
+            else addTagsSection(sec.label, sec.text, true);
           }
         } else {
           addTagsSection(T("tagsLabel"), c.tags, false);
