@@ -1616,6 +1616,14 @@
       }
       .room-hero .detail-epithet { font-size: 14.5px; margin-top: 6px; }
       .room-hero .detail-rule { margin-top: 20px; }
+      /* hashtag chips under the hero name: plain display labels in
+         the link salmon, sitting in a row under the name's rule */
+      .char-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .char-chip {
+        background: #ff7161; color: #fff;
+        font-size: 12px; letter-spacing: .04em; line-height: 1.5;
+        padding: 2px 8px; border-radius: 2px;
+      }
       .room-sheet {
         margin-top: 24px;
         background: rgba(255, 254, 250, .95);
@@ -3653,6 +3661,7 @@
           secFull: "全文", secAppearance: "容姿と表情", secOutfit: "服装",
           secNegative: "ネガティブプロンプト（UC）",
           redCrossNote: "赤十字が出たら公開せず再生成を",
+          tagProxy: "#代理", tagPartner: "#うちよそ相手有",
           charNav: "前後のキャラクターへ",
           prevRoom: "← 前へ", nextRoom: "次へ →",
           musicFoot: "ジャケットを押すと、その曲が流れます。",
@@ -3699,6 +3708,7 @@
           secFull: "Full text", secAppearance: "Appearance & expression", secOutfit: "Outfit",
           secNegative: "Negative prompt (UC)",
           redCrossNote: "If a red cross appears, do not publish it — regenerate instead.",
+          tagProxy: "#Proxy", tagPartner: "#HasPartner",
           charNav: "Previous and next characters",
           prevRoom: "← Previous", nextRoom: "Next →",
           musicFoot: "Tap a jacket and that track plays.",
@@ -3745,6 +3755,7 @@
           secFull: "전문", secAppearance: "외모와 표정", secOutfit: "의상",
           secNegative: "네거티브 프롬프트(UC)",
           redCrossNote: "빨간 십자가가 나오면 공개하지 말고 재생성하세요.",
+          tagProxy: "#대리", tagPartner: "#파트너있음",
           charNav: "이전·다음 캐릭터",
           prevRoom: "← 이전", nextRoom: "다음 →",
           musicFoot: "재킷을 누르면 그 곡이 재생됩니다.",
@@ -3815,11 +3826,30 @@
         "佘景和": { en: "She Jinghe", kr: "셔징허" },
         "承福": { en: "Chengfu", kr: "청푸" }
       };
+      /* characters with a partner (うちよそ相手有): a 💍 rides
+         directly after the displayed name in every language —
+         since every name on screen renders through charName(),
+         the mark lands on folder cards, the detail window's
+         title bar and hero name, and the taskbar button alike.
+         CHAR_CHIPS lists the hashtag chips shown under the hero
+         name in the detail window, as dictionary keys so the
+         language switch re-renders them. Keyed by room. */
+      var CHAR_RING = { "000": true, "013": true, "014": true };
+      var CHAR_CHIPS = {
+        "000": ["tagProxy", "tagPartner"],
+        "001": ["tagProxy"],
+        "013": ["tagPartner"],
+        "014": ["tagPartner"]
+      };
       function charName(c) {
         if (!c) return "";
-        if (uiLang === "jp") return c.name;
-        var tr = CHAR_NAME_TR[c.name];
-        return (tr && tr[uiLang]) || c.name;
+        var base;
+        if (uiLang === "jp") base = c.name;
+        else {
+          var tr = CHAR_NAME_TR[c.name];
+          base = (tr && tr[uiLang]) || c.name;
+        }
+        return CHAR_RING[c.room] ? base + "💍" : base;
       }
       /* the fixed prompt section headings, keyed by their Japanese
          label as stored in CHARACTERS' tagsSections */
@@ -5724,6 +5754,22 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         var rule = document.createElement("div");
         rule.className = "detail-rule";
         meta.appendChild(name); meta.appendChild(rule);
+        /* hashtag chips under the hero name (display labels only —
+           no link, no button); data-chip carries the dictionary key
+           so the language refresh re-renders the wording */
+        var chipKeys = CHAR_CHIPS[c.room];
+        if (chipKeys) {
+          var chips = document.createElement("div");
+          chips.className = "char-chips";
+          chipKeys.forEach(function (k) {
+            var chip = document.createElement("span");
+            chip.className = "char-chip";
+            chip.setAttribute("data-chip", k);
+            chip.textContent = T(k);
+            chips.appendChild(chip);
+          });
+          meta.appendChild(chips);
+        }
         hero.appendChild(portrait); hero.appendChild(meta);
         body.appendChild(hero);
         /* the sheet at the one glass density every window shares
@@ -6508,6 +6554,12 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         }
         var cnotes = document.querySelectorAll(".char-note");
         for (var q2 = 0; q2 < cnotes.length; q2++) cnotes[q2].textContent = d.redCrossNote;
+        /* the hero hashtag chips follow the language too */
+        var chipEls = document.querySelectorAll("[data-chip]");
+        for (var q3 = 0; q3 < chipEls.length; q3++) {
+          var ck = chipEls[q3].getAttribute("data-chip");
+          if (typeof d[ck] === "string") chipEls[q3].textContent = d[ck];
+        }
         /* music cards: the aria labels around the (untranslated)
            track titles, the jacket alts and the state words */
         if (typeof mgridEl !== "undefined" && mgridEl && typeof refreshMusicCards === "function") {
