@@ -3804,7 +3804,8 @@
         "鈴咲梨奈": { en: "Rina Suzusaki", kr: "스즈사키 리나" },
         "カルヴァドス": { en: "Calvados", kr: "칼바도스" },
         "鷲尾 隆": { en: "Takashi Washio", kr: "와시오 타카시" },
-        "紅鶴 焔": { en: "Homura Benizuru", kr: "베니즈루 호무라" }
+        "紅鶴 焔": { en: "Homura Benizuru", kr: "베니즈루 호무라" },
+        "ニック": { en: "Nick", kr: "닉" }
       };
       function charName(c) {
         if (!c) return "";
@@ -4476,6 +4477,61 @@ playful street fashion`;
       var HOMURA_FULL = HOMURA_APPEARANCE + "\n\n" + HOMURA_CLOTHING;
       var HOMURA_UC = `leather jacket, leather texture, fabric jacket`;
 
+      /* ニック (room 012): same three-part registration —
+         full text, appearance & expression, and outfit. No UC
+         section is registered. */
+      var NICK_APPEARANCE = `adult male, young adult man,
+handsome beautiful man, refined masculine face,
+defined jawline, longer face, pale skin, clean-shaven,
+medium thickness reddish brown eyebrows,
+slightly slanted eyebrows, inner eyebrows slightly raised, outer eyebrows slightly lowered,
+narrow long eyes, half-lidded eyes, heavy upper eyelids, slightly droopy eyes,
+relaxed expression, slight crooked smile, slightly parted lips,
+mole under mouth,
+
+1.4::marbled raw meat hair::,
+1.3::red meat hair::,
+1.2::hair made of raw meat::,
+white fat marbling in hair, glossy raw meat texture,
+marbled meat back hair, medium long hair,
+asymmetrical bangs, hair over one eye,
+wide meat bang covering right eye and right forehead, reaching nose,
+bang flowing from crown over right half of face,
+wavy jagged lower edge of bang,
+front hair merging into long side strand beside face, reaching chest,
+hair swept back on left side, left eye exposed, forehead exposed on left side,
+1.3::smooth falling meat nape hair::,
+1.2::marbled meat nape hair hanging straight down::,
+white fat marbling in nape hair, soft rounded nape tips,
+
+long pointed elf ears,
+
+red eyes,
+
+1.5::gold price tag earring::,
+price tag earring on one ear, two silver hoop earrings on the other ear,
+
+tall, slim, broad shoulders,`;
+      var NICK_CLOTHING = `1.3::pearlescent white suit jacket::,
+pale pink collared dress shirt,
+flowing white and pale pink marbled veins across shirt fabric,
+long glossy red vinyl necktie,
+pearlescent white suit pants,
+silver metallic leather shoes,
+
+supermarket meat aesthetic, eerie handsome butcher mood,
+
+1.4::round sale stickers on jacket::,
+1.3::circular discount stickers::,
+three overlapping round stickers on left chest,
+text, japanese text, english text,
+Three round sale stickers on his left chest: a red oval sticker with white Japanese text, a yellow starburst sticker with red text, and a red starburst sticker with yellow text. Text: 本日のおすすめ品
+
+50% OFF
+
+90% OFF`;
+      var NICK_FULL = NICK_APPEARANCE + "\n\n" + NICK_CLOTHING;
+
       var CHARACTERS = [
         {
           room: "000", name: "ニジ", epithet: "飴リボンの住人",
@@ -4634,6 +4690,18 @@ playful street fashion`;
             { label: "容姿と表情", text: HOMURA_APPEARANCE },
             { label: "服装", text: HOMURA_CLOTHING },
             { label: "ネガティブプロンプト（UC）", text: HOMURA_UC }
+          ]
+        },
+        {
+          room: "012", name: "ニック", epithet: "",
+          photo: true,
+          profile: [],
+          record: "",
+          tags: "",
+          tagsSections: [
+            { label: "全文", text: NICK_FULL },
+            { label: "容姿と表情", text: NICK_APPEARANCE },
+            { label: "服装", text: NICK_CLOTHING }
           ]
         }
       ];
