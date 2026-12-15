@@ -6352,6 +6352,12 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
       }
 
       audio.addEventListener("ended", function () {
+        if (repeatMode === 0) {
+          /* repeat off: stop here — never roll into the next track,
+             shuffle or not */
+          refreshPlayerUI();
+          return;
+        }
         if (repeatMode === 2) {
           /* repeat one: start the same track over */
           audio.currentTime = 0;
