@@ -40,12 +40,32 @@
         --mono: "IBM Plex Mono", monospace;
       }
       * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); }
+      /* The whole site is a fixed screen (entrance and desktop are
+         both position: fixed, inset: 0), so the document itself
+         never scrolls. Lock it down anyway: without this, a
+         downward swipe on a phone chains past the fixed screen to
+         the browser's own pull-to-refresh and reloads the page.
+         overscroll-behavior: none on the root is what switches
+         that gesture off; overflow: hidden keeps the body from
+         becoming a scroller in the first place. */
+      html, body {
+        margin: 0; padding: 0; height: 100%; background: var(--bg);
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
       body {
         font-family: var(--serif);
         background: var(--bg);
         color: var(--ink);
         -webkit-font-smoothing: antialiased;
+      }
+      /* Inner scrollers (window / sheet bodies, the expanded
+         player, the track list, the phone launcher, the taskbar
+         strip) keep scrolling as before, but their overscroll
+         stops at their own edge instead of chaining out to the
+         page and arming pull-to-refresh. */
+      .win-body, .player-body, .player-list, .start-menu, .task-btns {
+        overscroll-behavior: contain;
       }
       .mono { font-family: var(--mono); }
       button { font-family: inherit; cursor: pointer; }
@@ -3665,8 +3685,8 @@
          away and the leftover bands read as part of the room; the
          home screen instead wears a portrait wallpaper made for
          phones, filling the screen edge to edge (cover). Icons
-         sit in a home-screen
-         grid at the top, windows open as near-full sheets above a
+         sit in a narrow column down the left edge, like the
+         desktop, windows open as near-full sheets above a
          resident mini player bar, and the start menu becomes a
          full-screen launcher. Everything here is scoped to
          max-width: 640px; tablets and desktops keep the exact
@@ -3710,33 +3730,40 @@
           object-position: 50% 50%;
         }
 
-        /* ----- home-screen icon grid ----- */
+        /* ----- home-screen icons: a left column, like the desktop -----
+           CHARACTERS on top, MUSIC under it, in a narrow column
+           hugging the left edge. In the portrait crop Niji's face
+           sits upper-left, so a row across the top landed right
+           on it; the 84px column keeps the tiles over the water
+           and hair at the frame's edge, clear of his face, and
+           the ring switch right of centre stays untouched. */
         .icons {
-          top: calc(var(--ph-safe-t) + 14px);
-          left: 0; right: 0;
-          bottom: calc(var(--ph-taskbar) + var(--ph-player) + 24px);
-          width: auto; max-width: none;
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          align-content: start;
-          gap: 18px 6px;
-          padding: 6px 14px;
-          /* the grid box spans the home screen; only the icons
-             themselves take taps, so the ring switch painted in
-             the wallpaper below stays reachable through the gaps */
+          top: calc(var(--ph-safe-t) + 12px);
+          left: 0; right: auto;
+          bottom: calc(var(--ph-taskbar) + var(--ph-player) + 16px);
+          width: 84px; max-width: none;
+          display: flex; flex-direction: column; align-items: center;
+          gap: 16px;
+          padding: 4px 2px;
+          /* only the icons themselves take taps, so the ring
+             switch painted in the wallpaper below stays
+             reachable through the gaps */
           pointer-events: none;
         }
         .dicon {
           pointer-events: auto;
-          width: auto; min-height: 92px;
-          padding: 8px 2px 6px; gap: 7px;
+          width: 80px; min-height: 88px;
+          padding: 6px 2px; gap: 6px;
         }
-        .dicon-tile { width: 56px; height: 56px; }
-        .dicon-tile svg { width: 50px; height: 50px; }
-        .dicon-note svg { width: 42px; height: 42px; }
+        .dicon-tile { width: 48px; height: 48px; }
+        .dicon-tile svg { width: 44px; height: 44px; }
+        .dicon-note svg { width: 38px; height: 38px; }
         #icons .dicon-label {
-          max-width: 100%;
-          font-size: 10px; letter-spacing: 0; line-height: 1.4;
+          /* CHARACTERS is wider than the column; let it centre
+             on the tile and spill over the water instead of
+             clipping its last letter */
+          display: block; max-width: none; overflow: visible;
+          font-size: 9.5px; letter-spacing: 0; line-height: 1.4;
           white-space: nowrap;
         }
 
@@ -3970,6 +3997,21 @@
         .start-menu button.sm-foot-btn {
           height: auto; min-height: 54px; padding: 9px 10px;
         }
+      }
+
+      /* short phone screens (landscape): shrink the icon column
+         so both icons stay above the resident mini player */
+      @media (max-width: 640px) and (max-height: 520px) {
+        .icons {
+          top: calc(var(--ph-safe-t) + 6px);
+          gap: 8px;
+          padding: 2px;
+        }
+        .dicon { min-height: 64px; padding: 4px 2px; gap: 4px; }
+        .dicon-tile { width: 38px; height: 38px; }
+        .dicon-tile svg { width: 35px; height: 35px; }
+        .dicon-note svg { width: 30px; height: 30px; }
+        #icons .dicon-label { font-size: 9px; }
       }
     </style>
   </head>
