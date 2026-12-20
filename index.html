@@ -6993,6 +6993,7 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         updateLyrics(0);
         if (autoplay) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
         refreshPlayerUI();
+        updateMediaSession();
       }
       playBtn.addEventListener("click", function () {
         if (!audio.src) { loadTrack(trackIndex, true); return; }
@@ -7070,6 +7071,96 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         if (repeatMode === 1 && TRACKS.length) { loadTrack(0, true); return; }
         refreshPlayerUI(); /* off: stop on the last track */
       });
+
+      /* ---------- media session (lock screen / control center) ----------
+         Plain <audio> playback keeps sounding with the tab in the
+         background; the Media Session API just names the track
+         there and routes the system transport buttons back into
+         the same behaviour as the on-page buttons (shuffle-aware
+         next, prev restarts past 3s, repeat left to the ended
+         handler). Everything is feature-detected and wrapped:
+         where it is unsupported the player behaves exactly as
+         before. */
+      var mediaSessionKey = "";
+      function updateMediaSession() {
+        if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
+        var t = TRACKS[trackIndex];
+        if (!t) return;
+        var key = trackIndex + "|" + t.src;
+        if (key !== mediaSessionKey) {
+          mediaSessionKey = key;
+          try {
+            var artwork = [];
+            if (t.jacket) {
+              var artSrc = t.jacket;
+              try { artSrc = new URL(t.jacket, document.baseURI).href; } catch (e) {}
+              artwork.push({ src: artSrc, sizes: "512x512", type: "image/jpeg" });
+            }
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: t.title,
+              artist: t.artist || "CHICKEN",
+              album: "CHICKEN",
+              artwork: artwork
+            });
+          } catch (e) {}
+        }
+        try {
+          navigator.mediaSession.playbackState =
+            (!audio.paused && !audio.ended) ? "playing" : "paused";
+        } catch (e) {}
+        refreshMediaPosition();
+      }
+      function refreshMediaPosition() {
+        if (!("mediaSession" in navigator) ||
+            !navigator.mediaSession.setPositionState) return;
+        try {
+          if (isFinite(audio.duration) && audio.duration > 0) {
+            navigator.mediaSession.setPositionState({
+              duration: audio.duration,
+              playbackRate: audio.playbackRate || 1,
+              position: Math.min(audio.currentTime || 0, audio.duration)
+            });
+          }
+        } catch (e) {}
+      }
+      (function initMediaSession() {
+        if (!("mediaSession" in navigator) ||
+            !navigator.mediaSession.setActionHandler) return;
+        function on(action, fn) {
+          try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) {}
+        }
+        on("play", function () {
+          if (!audio.src) { loadTrack(trackIndex, true); return; }
+          var p = audio.play(); if (p && p.catch) p.catch(function () {});
+        });
+        on("pause", function () { audio.pause(); });
+        on("previoustrack", function () {
+          if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+          loadTrack(trackIndex - 1, true);
+        });
+        on("nexttrack", function () { loadTrack(nextIndex(), true); });
+        on("seekbackward", function (d) {
+          audio.currentTime = Math.max(0,
+            audio.currentTime - ((d && d.seekOffset) || 10));
+        });
+        on("seekforward", function (d) {
+          var dur = audio.duration;
+          var t = audio.currentTime + ((d && d.seekOffset) || 10);
+          audio.currentTime = isFinite(dur) ? Math.min(t, dur) : t;
+        });
+        on("seekto", function (d) {
+          if (!d || !isFinite(d.seekTime)) return;
+          if (d.fastSeek && audio.fastSeek) {
+            try { audio.fastSeek(d.seekTime); return; } catch (e) {}
+          }
+          audio.currentTime = d.seekTime;
+        });
+        audio.addEventListener("play", updateMediaSession);
+        audio.addEventListener("pause", updateMediaSession);
+        audio.addEventListener("ended", updateMediaSession);
+        audio.addEventListener("timeupdate", refreshMediaPosition);
+        audio.addEventListener("loadedmetadata", refreshMediaPosition);
+      })();
 
       /* ---------- water sealed in the player glass ----------
          The pane is a thick slab of glass with real water trapped
@@ -7313,181 +7404,277 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         }
 
         /* ---------- beat-synced rain ----------
-           While a track plays, an AnalyserNode listens for the
-           beat (spectral-flux onsets, weighted to the bass,
-           against a rolling adaptive threshold) and each beat
-           lands one rain drop in the water, sized by how hard
-           the beat hit. Sections with no detectable beat — and
-           any environment where the analyser cannot be had —
-           fall back to the gentle random rain: beatRainActive()
-           is what the renderers consult before raining at
-           random, and it only holds for a couple of seconds
-           after the last detected beat.
+           While a track plays, rain drops land on the music's
+           beat, sized by how hard the beat hit; sections with no
+           detectable beat fall back to the gentle random rain:
+           beatRainActive() is what the renderers consult before
+           raining at random, and it only holds for a couple of
+           seconds after the last beat drop.
 
-           Playback safety comes first, because routing the
-           element through WebAudio is the one way this could
-           ever silence it:
-           - the context is created and resumed only inside a
-             play-starting gesture (play / next / prev / a music
-             card), never on load and never from a timer;
-           - the element is routed only once the context is
-             actually running, so a resume that fails or stalls
-             leaves plain, audible playback and random rain;
-           - routing is skipped unless the track is same-origin
-             over http(s), the one case where a media-element
-             source is guaranteed not to be muted by CORS;
-           - any failure while wiring falls back to a direct
-             connection to the destination, and later play
-             gestures, play events and returning to the tab all
-             re-resume a context the OS interrupted.
-           Reduced motion never creates the context at all. */
-        var beatCtx = null, beatAnalyser = null;
-        var beatRouted = false, beatFailed = false;
-        var beatFreq = null, beatPrevFreq = null, beatHist = [];
-        var beatLastAt = 0, beatLastDropAt = 0, beatRaf = 0;
-        var beatPrevScore = 0, beatSrc = "";
+           Background playback comes first, so the audio element
+           is NEVER routed through WebAudio: on iOS Safari a
+           media-element source dies with its AudioContext the
+           moment the tab goes to the background, taking the
+           sound with it, while plain <audio> playback keeps
+           sounding. Instead each track is analysed once, off
+           the playback path: the file is fetched and decoded
+           (decodeAudioData on a throwaway offline context that
+           the element is not connected to), beat positions are
+           picked from the decoded samples, and only the list of
+           beat times and strengths is kept, cached per track so
+           a replay never re-analyses. Playback itself is the
+           untouched element; the rain loop merely watches
+           audio.currentTime and drops a beat when its position
+           passes. Analysis runs after playback has already
+           started and never blocks it — until it lands, and if
+           it fails for any reason (no fetch, no decoder, a
+           cross-origin src), the random rain covers the track.
+           Seeks, track changes, repeat-one loops and returning
+           from the background all re-sync the beat pointer from
+           currentTime instead of firing a catch-up burst. While
+           the tab is hidden the rain simply stops (rAF does);
+           the sound does not. Reduced motion never analyses. */
+        var beatCache = {}; /* src -> {state: loading|ready|failed, beats} */
+        var beatEntry = null; /* cache entry for the loaded track */
+        var beatSrc = "";
+        var beatLastAt = 0, beatRaf = 0;
+        var beatIdx = 0, beatLastPos = -1;
         var beatDropSink = null; /* registered by whichever renderer runs */
         function beatRainActive(now) {
-          return beatRouted && beatLastAt > 0 && now - beatLastAt < 2600;
+          return !!(beatEntry && beatEntry.state === "ready" &&
+                    beatLastAt > 0 && now - beatLastAt < 2600);
         }
-        function beatSameOrigin() {
-          /* the tracks are relative assets, so same-origin by
-             construction; an absolute src (never the case here)
-             or a file: page is not routed at all */
+        /* point beatIdx at the first beat after pos */
+        function beatSyncPointer(pos) {
+          var beats = beatEntry && beatEntry.beats;
+          beatIdx = 0;
+          if (!beats) return;
+          var lo = 0, hi = beats.length;
+          while (lo < hi) {
+            var mid = (lo + hi) >> 1;
+            if (beats[mid].t <= pos) lo = mid + 1; else hi = mid;
+          }
+          beatIdx = lo;
+        }
+        function ensureBeatAnalysis() {
+          if (reduced()) return;
           var src = audio.getAttribute("src") || "";
-          if (/^(https?:)?\/\//i.test(src)) return false;
-          if (document.baseURI && document.baseURI.indexOf("file:") === 0) return false;
-          return true;
-        }
-        function routeBeatAnalyser() {
-          if (beatRouted || beatFailed || !beatCtx || beatCtx.state !== "running") return;
-          try {
-            var analyser = beatCtx.createAnalyser();
-            analyser.fftSize = 1024;
-            analyser.smoothingTimeConstant = 0.35;
-            analyser.minDecibels = -85;
-            analyser.maxDecibels = -25;
-            var source = beatCtx.createMediaElementSource(audio);
-            try {
-              source.connect(analyser);
-              analyser.connect(beatCtx.destination);
-            } catch (e2) {
-              try { source.connect(beatCtx.destination); } catch (e3) {}
-              beatFailed = true;
-              return;
-            }
-            beatAnalyser = analyser;
-            beatFreq = new Uint8Array(analyser.frequencyBinCount);
-            beatRouted = true;
-            beatWake();
-          } catch (e) {
-            beatFailed = true; /* element untouched: normal playback */
-          }
-        }
-        function resumeBeatCtx() {
-          if (!beatCtx || beatCtx.state === "running") return;
-          try {
-            var p = beatCtx.resume();
-            if (p && p.then) p.then(function () { routeBeatAnalyser(); beatWake(); }, function () {});
-          } catch (e) {}
-        }
-        function ensureBeatAnalyser() {
-          if (beatFailed || reduced()) return;
-          if (!beatCtx) {
-            var AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC || !beatSameOrigin()) { beatFailed = true; return; }
-            try { beatCtx = new AC(); } catch (e) { beatFailed = true; return; }
-            if (beatCtx.addEventListener) {
-              beatCtx.addEventListener("statechange", function () {
-                if (beatCtx.state === "running") { routeBeatAnalyser(); beatWake(); }
-              });
+          if (!src) return;
+          if (src !== beatSrc) {
+            beatSrc = src;
+            beatEntry = beatCache[src] || null;
+            beatLastAt = 0;
+            beatLastPos = -1;
+            if (beatEntry && beatEntry.state === "ready") {
+              beatSyncPointer(audio.currentTime || 0);
             }
           }
-          if (beatCtx.state === "running") routeBeatAnalyser();
-          else resumeBeatCtx();
-        }
-        function beatGesture(e) {
-          var t = e.target;
-          if (t && t.closest &&
-              t.closest("#btn-play, #btn-next, #btn-prev, .mcard-jacket")) {
-            ensureBeatAnalyser();
-          }
-        }
-        document.addEventListener("pointerdown", beatGesture, true);
-        document.addEventListener("click", beatGesture, true);
-
-        function beatFrame(now) {
-          beatRaf = 0;
-          if (!beatRouted || !playing() || !active()) {
-            beatHist.length = 0; beatPrevFreq = null; beatPrevScore = 0;
+          if (beatEntry) return; /* ready, loading or failed: once per track */
+          if (/^(https?:)?\/\//i.test(src)) {
+            /* not a same-origin asset: don't fetch it, random rain */
+            beatEntry = beatCache[src] = { state: "failed", beats: null };
             return;
           }
-          if (audio.currentSrc !== beatSrc) {
-            beatSrc = audio.currentSrc;
-            beatHist.length = 0; beatPrevFreq = null; beatLastAt = 0;
+          var entry = { state: "loading", beats: null };
+          beatCache[src] = entry;
+          beatEntry = entry;
+          analyzeTrack(src, entry);
+        }
+        function analyzeTrack(src, entry) {
+          function fail() { entry.state = "failed"; entry.beats = null; }
+          if (!window.fetch || !window.Promise) { fail(); return; }
+          fetch(src).then(function (r) {
+            if (!r.ok) throw new Error("fetch failed");
+            return r.arrayBuffer();
+          }).then(function (buf) {
+            return decodeForBeats(buf);
+          }).then(function (buffer) {
+            if (!buffer) { fail(); return; }
+            detectBeats(buffer, function (beats) {
+              entry.beats = beats;
+              entry.state = beats && beats.length ? "ready" : "failed";
+              if (entry === beatEntry && entry.state === "ready") {
+                beatSyncPointer(audio.currentTime || 0);
+                beatLastPos = audio.currentTime || 0;
+                beatWake();
+              }
+            });
+          }).catch(fail);
+        }
+        /* decode on a context the element is never connected to:
+           an offline context where available (no gesture needed,
+           nothing audible), else a plain context used for this
+           one decode and closed straight after */
+        function decodeForBeats(buf) {
+          var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          var ctx = null, closeAfter = false;
+          try {
+            if (OC) ctx = new OC(1, 1, 44100);
+            else if (AC) { ctx = new AC(); closeAfter = true; }
+          } catch (e) { ctx = null; }
+          if (!ctx || !ctx.decodeAudioData) {
+            return Promise.reject(new Error("no decoder"));
           }
-          beatAnalyser.getByteFrequencyData(beatFreq);
-          var binHz = beatCtx.sampleRate / beatAnalyser.fftSize;
-          var bands = [[38, 165, 1], [165, 750, 0.55], [750, 4000, 0.25]];
-          if (beatPrevFreq) {
-            var flux = 0, energy = 0;
-            for (var b = 0; b < bands.length; b++) {
-              var lo = Math.max(1, Math.floor(bands[b][0] / binHz));
-              var hi = Math.min(beatFreq.length - 1, Math.ceil(bands[b][1] / binHz));
-              var pos = 0, sum = 0;
-              for (var i = lo; i <= hi; i++) {
-                var d = beatFreq[i] - beatPrevFreq[i];
-                if (d > 0) pos += d;
-                sum += beatFreq[i];
+          return new Promise(function (resolve, reject) {
+            var p;
+            try {
+              p = ctx.decodeAudioData(buf,
+                function (b) { resolve(b); },
+                function (e) { reject(e || new Error("decode failed")); });
+            } catch (e) { reject(e); return; }
+            if (p && p.then) p.then(resolve, reject);
+          }).then(function (b) {
+            if (closeAfter && ctx.close) { try { ctx.close(); } catch (e) {} }
+            return b;
+          }, function (e) {
+            if (closeAfter && ctx.close) { try { ctx.close(); } catch (e2) {} }
+            throw e;
+          });
+        }
+        /* onset envelope from the decoded samples, in slices so
+           a long track never janks the page: per ~6ms hop, the
+           energy of a 160Hz low-pass (the kick/bass body) and of
+           the remainder above it. The decoded buffer is dropped
+           as soon as the envelope exists. */
+        function detectBeats(buffer, done) {
+          var sr = buffer.sampleRate;
+          var len = buffer.length;
+          var ch0 = buffer.getChannelData(0);
+          var ch1 = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : null;
+          var hop = 256;
+          var frames = Math.floor(len / hop);
+          if (frames < 100) { done(null); return; }
+          var bassE = new Float32Array(frames);
+          var highE = new Float32Array(frames);
+          var a = 1 - Math.exp(-2 * Math.PI * 160 / sr);
+          var lp = 0, pos = 0;
+          var CHUNK = 1 << 18;
+          function slice() {
+            var end = Math.min(len, pos + CHUNK);
+            while (pos < end) {
+              var f = Math.floor(pos / hop);
+              var frameEnd = Math.min(end, (f + 1) * hop);
+              var bs = 0, hs = 0;
+              for (var i = pos; i < frameEnd; i++) {
+                var x = ch1 ? (ch0[i] + ch1[i]) * 0.5 : ch0[i];
+                lp += a * (x - lp);
+                var hp = x - lp;
+                bs += lp * lp;
+                hs += hp * hp;
               }
-              var n = (hi - lo + 1) * 255;
-              flux += bands[b][2] * pos / n;
-              if (b < 2) energy += sum / n / 2;
+              if (f < frames) { bassE[f] += bs; highE[f] += hs; }
+              pos = frameEnd;
             }
-            if (beatHist.length >= 24 && energy > 0.07) {
-              var mean = 0, j;
-              for (j = 0; j < beatHist.length; j++) mean += beatHist[j];
-              mean /= beatHist.length;
-              var varSum = 0;
-              for (j = 0; j < beatHist.length; j++) {
-                var dv = beatHist[j] - mean;
-                varSum += dv * dv;
+            if (pos < len) { setTimeout(slice, 0); return; }
+            done(pickBeats(bassE, highE, hop, sr));
+          }
+          slice();
+        }
+        /* spectral-flux-style onset picking on the envelope:
+           bass-weighted positive jumps against a rolling
+           adaptive threshold, at most one beat per 310ms (the
+           strongest wins), strength from how far past the
+           threshold the hit landed */
+        function pickBeats(bassE, highE, hop, sr) {
+          var frames = bassE.length, i;
+          var bassAmp = new Float32Array(frames);
+          var highAmp = new Float32Array(frames);
+          var flux = new Float32Array(frames);
+          for (i = 0; i < frames; i++) {
+            bassAmp[i] = Math.sqrt(bassE[i] / hop);
+            highAmp[i] = Math.sqrt(highE[i] / hop);
+          }
+          for (i = 2; i < frames; i++) {
+            var db = bassAmp[i] - bassAmp[i - 2];
+            var dh = highAmp[i] - highAmp[i - 2];
+            flux[i] = (db > 0 ? db : 0) + 0.3 * (dh > 0 ? dh : 0);
+          }
+          var pre = new Float64Array(frames + 1);
+          var pre2 = new Float64Array(frames + 1);
+          for (i = 0; i < frames; i++) {
+            pre[i + 1] = pre[i] + flux[i];
+            pre2[i + 1] = pre2[i] + flux[i] * flux[i];
+          }
+          var W = Math.round(0.6 * sr / hop); /* threshold window, each side */
+          var minGap = Math.round(0.31 * sr / hop);
+          var beats = [];
+          var lastIdx = -minGap, lastFlux = 0;
+          for (i = 2; i < frames - 1; i++) {
+            var fl = flux[i];
+            if (fl < 0.004) continue;
+            if (fl < flux[i - 1] || fl <= flux[i + 1]) continue; /* local peak */
+            if (bassAmp[i] < 0.015 && highAmp[i] < 0.03) continue; /* near silence */
+            var lo = Math.max(0, i - W), hi = Math.min(frames, i + W);
+            var n = hi - lo;
+            var mean = (pre[hi] - pre[lo]) / n;
+            var variance = (pre2[hi] - pre2[lo]) / n - mean * mean;
+            var sd = Math.sqrt(variance > 0 ? variance : 0);
+            var thresh = Math.max(mean * 1.7, mean + 1.1 * sd, 0.004);
+            if (fl <= thresh) continue;
+            var strength = Math.max(0.3, Math.min(1,
+              0.3 + (fl - thresh) / (thresh * 1.5)));
+            var t = i * hop / sr - 0.015; /* envelope peak trails the hit */
+            if (t < 0) t = 0;
+            if (beats.length && i - lastIdx < minGap) {
+              if (fl > lastFlux) {
+                beats[beats.length - 1] = { t: t, s: strength };
+                lastIdx = i; lastFlux = fl;
               }
-              var sd = Math.sqrt(varSum / beatHist.length);
-              var thresh = Math.max(mean * 1.45, mean + sd, 0.0025);
-              if (flux > thresh && flux >= beatPrevScore * 0.98 &&
-                  now - beatLastDropAt >= 310) {
-                beatLastDropAt = now;
+              continue;
+            }
+            beats.push({ t: t, s: strength });
+            lastIdx = i; lastFlux = fl;
+          }
+          return beats;
+        }
+        function beatFrame(now) {
+          beatRaf = 0;
+          if (!playing() || !active()) { beatLastPos = -1; return; }
+          ensureBeatAnalysis(); /* cheap: picks up track changes */
+          if (beatEntry && beatEntry.state === "failed") {
+            beatLastPos = -1; /* random rain covers this track */
+            return;
+          }
+          var pos = audio.currentTime || 0;
+          if (beatEntry && beatEntry.state === "ready") {
+            if (beatLastPos < 0 || pos < beatLastPos - 0.25 ||
+                pos - beatLastPos > 1.0) {
+              /* seek, repeat-one loop, or back from the
+                 background: re-sync, no catch-up burst */
+              beatSyncPointer(pos);
+            } else {
+              var beats = beatEntry.beats, fired = 0;
+              while (beatIdx < beats.length && beats[beatIdx].t <= pos) {
+                var b = beats[beatIdx++];
+                if (fired < 2 && beatDropSink) { beatDropSink(b.s); fired++; }
                 beatLastAt = now;
-                var strength = Math.max(0.3, Math.min(1,
-                  0.3 + (flux - thresh) / (thresh * 1.5)));
-                if (beatDropSink) beatDropSink(strength);
               }
             }
-            beatHist.push(flux);
-            if (beatHist.length > 72) beatHist.shift();
-            beatPrevScore = flux;
           }
-          if (!beatPrevFreq) beatPrevFreq = new Uint8Array(beatFreq.length);
-          beatPrevFreq.set(beatFreq);
+          beatLastPos = pos;
           beatRaf = requestAnimationFrame(beatFrame);
         }
         function beatWake() {
-          if (beatRouted && playing() && active() && !beatRaf) {
+          if (playing() && active() && !beatRaf) {
+            ensureBeatAnalysis();
             beatRaf = requestAnimationFrame(beatFrame);
           }
         }
         function beatStop() {
-          beatLastAt = 0; beatHist.length = 0; beatPrevFreq = null;
+          beatLastAt = 0;
+          beatLastPos = -1;
         }
-        audio.addEventListener("play", function () { resumeBeatCtx(); beatWake(); });
+        audio.addEventListener("play", function () {
+          ensureBeatAnalysis();
+          beatWake();
+        });
         audio.addEventListener("pause", beatStop);
         audio.addEventListener("ended", beatStop);
+        audio.addEventListener("seeked", function () { beatLastPos = -1; });
         document.addEventListener("visibilitychange", function () {
-          if (!document.hidden) {
-            if (playing()) resumeBeatCtx();
-            beatWake();
-          }
+          /* the sound never stopped; only the rain resumes */
+          if (!document.hidden) beatWake();
         });
         if (window.MutationObserver) {
           new MutationObserver(beatWake).observe(playerEl, {
