@@ -3657,6 +3657,321 @@
         .win-ripples { display: none; }
       }
     </style>
+    <style>
+      /* ---------- FINAL 13: phone home screen (<= 640px only) ----------
+         Phones stop pretending to be a small desktop. The entrance
+         picture is shown whole (object-fit: contain) over a
+         blurred, darkened copy of itself, so nothing is cropped
+         away and the leftover bands read as part of the room; the
+         home screen instead wears a portrait wallpaper made for
+         phones, filling the screen edge to edge (cover). Icons
+         sit in a home-screen
+         grid at the top, windows open as near-full sheets above a
+         resident mini player bar, and the start menu becomes a
+         full-screen launcher. Everything here is scoped to
+         max-width: 640px; tablets and desktops keep the exact
+         layout, geometry and saved window shapes they had. The
+         script mirrors this breakpoint (isPhone) for the mirror /
+         ring mask geometry, drag / resize / maximize, and for
+         keeping phone placement out of the saved desktop geometry. */
+      @media (max-width: 640px) {
+        :root {
+          --ph-safe-b: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+          --ph-safe-t: env(safe-area-inset-top, 0px);
+          --ph-taskbar: calc(52px + var(--ph-safe-b));
+          --ph-player: 152px;
+        }
+        html, body { overflow-x: hidden; }
+
+        /* ----- entrance: the whole picture, blurred room around it ----- */
+        .frame::before {
+          content: ""; position: absolute; inset: -28px; z-index: 0;
+          background: url("assets/mirror-3.jpg") center / cover no-repeat;
+          filter: blur(22px) brightness(.58) saturate(1.05);
+          transform: scale(1.06);
+          pointer-events: none;
+        }
+        .stage-img {
+          z-index: 1;
+          object-fit: contain;
+          object-position: 50% 50%;
+        }
+        .fluor-wash { z-index: 2; }
+        .hotspot { z-index: 3; }
+
+        /* ----- home: the portrait wallpaper, edge to edge -----
+           The <picture> source swaps in the portrait picture at
+           this same breakpoint; it fills the screen with cover,
+           centred, no blurred bands. The ring hotspot and the
+           water glass read the same variant from script. */
+        .desk-wall {
+          z-index: 1;
+          object-fit: cover;
+          object-position: 50% 50%;
+        }
+
+        /* ----- home-screen icon grid ----- */
+        .icons {
+          top: calc(var(--ph-safe-t) + 14px);
+          left: 0; right: 0;
+          bottom: calc(var(--ph-taskbar) + var(--ph-player) + 24px);
+          width: auto; max-width: none;
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          align-content: start;
+          gap: 18px 6px;
+          padding: 6px 14px;
+          /* the grid box spans the home screen; only the icons
+             themselves take taps, so the ring switch painted in
+             the wallpaper below stays reachable through the gaps */
+          pointer-events: none;
+        }
+        .dicon {
+          pointer-events: auto;
+          width: auto; min-height: 92px;
+          padding: 8px 2px 6px; gap: 7px;
+        }
+        .dicon-tile { width: 56px; height: 56px; }
+        .dicon-tile svg { width: 50px; height: 50px; }
+        .dicon-note svg { width: 42px; height: 42px; }
+        #icons .dicon-label {
+          max-width: 100%;
+          font-size: 10px; letter-spacing: 0; line-height: 1.4;
+          white-space: nowrap;
+        }
+
+        /* ----- windows as sheets above the mini player ----- */
+        .win-layer {
+          bottom: calc(var(--ph-taskbar) + var(--ph-player) + 16px);
+        }
+        #view-archive:has(> .win-layer > #player.win-min) .win-layer {
+          bottom: calc(var(--ph-taskbar) + 8px);
+        }
+        .win:not(#player) {
+          left: 8px !important; top: 8px !important;
+          width: calc(100% - 16px) !important;
+          height: calc(100% - 16px) !important;
+          max-width: none; max-height: none;
+          border-radius: 24px;
+        }
+        .win:not(#player) .win-bar {
+          height: 52px; min-height: 52px;
+          padding: 0 8px 0 16px; gap: 8px;
+          border-radius: 23px 23px 0 0;
+          cursor: default; touch-action: auto;
+        }
+        .win:not(#player) .win-grip { display: none; }
+        .win:not(#player) .win-title { font-size: 13px; }
+        .win:not(#player) .win-btn {
+          width: 44px; height: 44px; min-height: 44px;
+          border-radius: 12px;
+        }
+        .win:not(#player) .win-max-btn { display: none; }
+        .win:not(#player) .rz { display: none !important; }
+        .win-body {
+          padding: 18px 16px 26px;
+          border-radius: 0 0 23px 23px;
+          -webkit-overflow-scrolling: touch;
+        }
+        .win-body .detail-name { font-size: 24px; }
+        .win-body .detail-name.music-name {
+          flex-direction: column; align-items: flex-start; gap: 4px;
+        }
+        .music-head-note { text-align: left; font-size: 11px; }
+
+        /* folder / music / gallery: two small columns, never one huge card */
+        .char-grid,
+        .win-body .mgrid,
+        .gallery-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px 12px;
+        }
+        .char-card { padding: 10px 10px 12px; }
+        .cc-name { margin-top: 8px; font-size: 14.5px; line-height: 1.45; }
+        .cc-foot { padding-top: 8px; }
+        .mcard { padding: 10px 10px 12px; }
+        .mcard-meta { padding-top: 10px; }
+        .mcard-title { font-size: 14px; height: calc(14px * 1.55); }
+        .mcard-sub { font-size: 11px; gap: 8px; flex-wrap: wrap; }
+        .mcard-foot { padding-top: 10px; }
+        .dl-btn { min-height: 40px; padding: 7px 10px; font-size: 12px; }
+        .gallery-cell { aspect-ratio: 3 / 4; }
+        .gallery-pager-btn { min-height: 44px; padding: 9px 14px; }
+
+        /* character sheet: small portrait, prompt within reach */
+        .room-hero { flex-direction: row; gap: 14px; align-items: flex-start; }
+        .room-portrait {
+          width: 112px; height: auto; aspect-ratio: 3 / 4;
+          object-fit: contain;
+        }
+        .room-hero-meta { padding-top: 2px; }
+        .win-body .room-hero-name { font-size: 22px; margin-top: 4px; }
+        .room-hero .detail-rule { margin-top: 12px; }
+        .room-sheet { margin-top: 16px; padding: 16px 14px 18px; }
+        .profile .row { grid-template-columns: 84px 1fr; font-size: 14px; }
+        .tags-box { padding: 12px; font-size: 12px; line-height: 1.9; }
+        .copy-btn { min-height: 44px; padding: 10px 16px; }
+        .room-nav .nav-btn { min-height: 48px; }
+
+        /* ----- player: resident mini bar, tap to expand ----- */
+        #player {
+          /* fixed to the screen, not the window layer: the layer
+             already stops above this bar, so an absolute bottom
+             would stack both offsets and float the bar mid-screen */
+          position: fixed !important;
+          left: 8px !important; right: 8px !important;
+          top: auto !important;
+          bottom: calc(var(--ph-taskbar) + 8px) !important;
+          width: auto !important; max-width: none;
+          height: var(--ph-player) !important;
+          max-height: none;
+          border-radius: 22px;
+          overflow: hidden;
+        }
+        #player .win-bar { display: none; }
+        #player .player-body {
+          position: relative;
+          height: 100%;
+          padding: 16px 14px 10px;
+          display: flex; flex-direction: column; gap: 6px;
+          overflow: hidden;
+        }
+        #player .player-body::before {
+          content: ""; position: absolute; top: 6px; left: 50%;
+          width: 44px; height: 5px; border-radius: 999px;
+          transform: translateX(-50%);
+          background: rgba(255, 255, 255, .55);
+          pointer-events: none;
+        }
+        #player .p-top { gap: 12px; height: 52px; flex: none; }
+        #player .now-thumb, #player .now-thumb-ph {
+          width: 52px; height: 52px;
+        }
+        #player .now-thumb-ph { font-size: 15px; }
+        #player .panel-meta { margin-top: 0; }
+        #player .panel-title { font-size: 15px; line-height: 1.4; }
+        #player .panel-artist { font-size: 10.5px; letter-spacing: .2em; }
+        #player .panel-plot,
+        #player .player-lyrics,
+        #player .seek-times { display: none; }
+        #player .seek-wrap {
+          margin: 0; padding: 0;
+          height: 18px; min-height: 18px; max-height: 18px;
+          flex: none;
+        }
+        #player .seek { height: 18px; }
+        #player .panel-controls {
+          margin: 0; height: 44px; flex: none; gap: 4px;
+        }
+        #player .panel-controls .pbtn,
+        #player .panel-controls .pbtn.play,
+        #player .panel-controls .pbtn.shuffle,
+        #player .panel-controls .pbtn.repeat {
+          width: 44px; height: 44px;
+        }
+        #player .panel-controls .pbtn svg { width: 21px; height: 21px; }
+        #player .panel-controls .pbtn.play svg { width: 23px; height: 23px; }
+
+        /* expanded: a taller sheet over the home screen */
+        #player.phone-expanded {
+          height: auto !important;
+          max-height: calc(100dvh - var(--ph-taskbar) - 16px);
+        }
+        #player.phone-expanded .win-bar {
+          display: flex;
+          height: 44px; min-height: 44px;
+          padding: 0 8px 0 16px;
+          border-radius: 21px 21px 0 0;
+          cursor: default; touch-action: auto;
+        }
+        #player.phone-expanded .win-grip { display: none; }
+        #player.phone-expanded .win-btn {
+          width: 40px; height: 40px; min-height: 40px; border-radius: 11px;
+        }
+        #player.phone-expanded .player-body {
+          height: auto;
+          max-height: calc(100dvh - var(--ph-taskbar) - 60px);
+          padding: 14px 16px 16px; gap: 8px;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        #player.phone-expanded .p-top { height: auto; gap: 14px; }
+        #player.phone-expanded .now-thumb,
+        #player.phone-expanded .now-thumb-ph { width: 88px; height: 88px; }
+        #player.phone-expanded .panel-title { font-size: 16.5px; }
+        #player.phone-expanded .panel-plot { display: block; font-size: 11.5px; }
+        #player.phone-expanded .player-lyrics {
+          display: block;
+          height: auto; min-height: 62px; max-height: 96px;
+          margin: 0; padding: 8px 2px;
+          overflow: hidden;
+        }
+        #player.phone-expanded .seek-wrap {
+          height: 22px; min-height: 22px; max-height: 22px;
+        }
+        #player.phone-expanded .seek-times { display: flex; margin: 0; }
+        #player.phone-expanded .panel-controls { height: 54px; gap: 6px; }
+        #player.phone-expanded .panel-controls .pbtn,
+        #player.phone-expanded .panel-controls .pbtn.shuffle,
+        #player.phone-expanded .panel-controls .pbtn.repeat {
+          width: 48px; height: 48px;
+        }
+        #player.phone-expanded .panel-controls .pbtn.play {
+          width: 54px; height: 54px;
+        }
+
+        /* ----- taskbar: slim, above the safe area ----- */
+        .taskbar {
+          height: var(--ph-taskbar);
+          padding-bottom: var(--ph-safe-b);
+        }
+        .start-btn {
+          width: 88px; min-height: 0;
+          font-size: 13.5px; letter-spacing: .08em;
+        }
+        .task-btns { padding: 6px; gap: 6px; scrollbar-width: none; }
+        .task-btns::-webkit-scrollbar { display: none; }
+        .task-btn {
+          flex: 0 1 118px; height: 40px; min-height: 40px;
+          font-size: 11px; padding: 0 9px;
+        }
+        .tray { padding: 0 10px; gap: 8px; }
+        .tray-lang { min-height: 36px; padding: 6px 8px; }
+        .tray-clock { font-size: 12px; }
+        .tray-date { font-size: 9.5px; white-space: nowrap; }
+
+        /* ----- start menu: full-screen launcher sheet ----- */
+        .start-menu {
+          left: 8px; right: 8px;
+          top: calc(var(--ph-safe-t) + 8px);
+          bottom: calc(var(--ph-taskbar) + 8px);
+          width: auto;
+          display: flex; flex-direction: column;
+          border-radius: 24px;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .start-menu.hidden { display: none; }
+        .sm-cols {
+          flex: 1 0 auto; min-height: 380px;
+          grid-template-columns: 1.15fr 1fr;
+        }
+        .sm-col { padding: 10px 8px; gap: 8px; }
+        .start-menu button.sm-item,
+        .start-menu a.sm-item {
+          height: auto; min-height: 56px; flex: 1 1 0;
+          padding: 10px;
+        }
+        .start-menu button.sm-item-sub,
+        .start-menu a.sm-item-sub {
+          height: auto; min-height: 48px; flex: 1 1 0;
+        }
+        .sm-foot { padding: 10px; gap: 8px; }
+        .start-menu button.sm-foot-btn {
+          height: auto; min-height: 54px; padding: 9px 10px;
+        }
+      }
+    </style>
   </head>
   <body>
 
@@ -3675,12 +3990,18 @@
 
     <!-- ============ ARCHIVE: DESKTOP ============ -->
     <main id="view-archive" class="hidden" aria-label="デスクトップ" data-i18n-aria="desktop">
-      <img class="desk-wall" src="assets/poolroom-wallpaper.jpg" alt="" aria-hidden="true" />
+      <picture>
+        <source media="(max-width: 640px)" srcset="assets/poolroom-wallpaper-mobile.jpg" />
+        <img class="desk-wall" src="assets/poolroom-wallpaper.jpg" alt="" aria-hidden="true" />
+      </picture>
       <!-- the hidden switch: an invisible circular button over the
-           ring on the man's hand in the wallpaper. It is
-           positioned from script so it tracks the picture's cover
-           geometry, and its tap test reads the red arc in
-           assets/poolroom-mask.png; nothing else on the desktop
+           ring on the man's hand in the wallpaper. The wallpaper
+           swaps by width (portrait at 640px and under, landscape
+           above); the switch is positioned from script so it
+           tracks the cover geometry of whichever picture is
+           shown, and its tap test reads the matching mask's red
+           arc (assets/poolroom-mask-mobile.png /
+           assets/poolroom-mask.png); nothing else on the desktop
            opens the gallery. -->
       <button class="ring-hotspot" id="ring-hotspot" type="button" aria-label="🌈🌙gallery.zip を開く" data-i18n-aria="openGalleryWin"></button>
 
@@ -5311,6 +5632,14 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         archive: document.getElementById("view-archive")
       };
       var playerEl = document.getElementById("player");
+      /* phone home-screen mode (FINAL 13 in the styles): at most
+         640px wide the entrance shows whole (contain), the home
+         wallpaper is the portrait variant (cover), windows are
+         sheets, the player is a bottom mini bar, and
+         drag / resize / maximize are off. Tablets and desktops
+         never take this branch. */
+      var phoneMq = window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+      function isPhone() { return !!(phoneMq && phoneMq.matches); }
       var current = -1;
       var entering = false;
 
@@ -5368,11 +5697,16 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         if (!maskAlpha) return true; /* mask not loaded yet: never dead-lock the entrance */
         var r = frameEl.getBoundingClientRect();
         if (!r.width || !r.height) return false;
-        /* cover geometry, matching .stage-img exactly: object-position
-           is 15% horizontally under the same media condition the CSS
-           uses (max-aspect-ratio: 1/1), 50% otherwise; vertical 50% */
-        var posX = (window.matchMedia && window.matchMedia("(max-aspect-ratio: 1/1)").matches) ? 0.15 : 0.5;
-        var scale = Math.max(r.width / MASK_W, r.height / MASK_H);
+        /* geometry matching .stage-img exactly: on phones the
+           picture is contain (whole image, centred, blurred room
+           around it), so the scale is the min ratio; wider screens
+           keep cover, with object-position 15% horizontally under
+           max-aspect-ratio 1/1 and 50% otherwise; vertical 50% */
+        var phone = isPhone();
+        var posX = (!phone && window.matchMedia && window.matchMedia("(max-aspect-ratio: 1/1)").matches) ? 0.15 : 0.5;
+        var scale = phone
+          ? Math.min(r.width / MASK_W, r.height / MASK_H)
+          : Math.max(r.width / MASK_W, r.height / MASK_H);
         if (!scale) return false;
         var offsetX = (r.width - MASK_W * scale) * posX;
         var offsetY = (r.height - MASK_H * scale) / 2;
@@ -5607,6 +5941,7 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         win._geo = { l: g.l, t: g.t, w: (g.w != null ? g.w : null), h: (g.h != null ? g.h : null) };
       }
       function captureGeom(win) {
+        if (isPhone()) return; /* phone sheets never write desktop geometry */
         if (win._max) return; /* maximized is temporary: never saved */
         var desk = winLayer.getBoundingClientRect();
         if (!desk.width || !desk.height) return;
@@ -5765,7 +6100,11 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
            not advance the cascade. The player is placed
            separately and stays out of the cascade entirely. */
         var desk = winLayer.getBoundingClientRect();
-        if (savedGeom[key]) {
+        if (isPhone()) {
+          /* sheet geometry comes from the FINAL 13 styles alone:
+             no saved desktop shape is applied, no cascade step is
+             taken, and nothing is written back */
+        } else if (savedGeom[key]) {
           applyGeom(win, savedGeom[key]);
         } else {
           var cx = cascadeAnchor ? cascadeAnchor.x + CASCADE_STEP : CASCADE_BASE_X;
@@ -5795,8 +6134,8 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
           }
         }
         /* wherever this window actually landed becomes the step
-           the next new window is measured from */
-        cascadeAnchor = { x: win.offsetLeft, y: win.offsetTop };
+           the next new window is measured from (desktop only) */
+        if (!isPhone()) cascadeAnchor = { x: win.offsetLeft, y: win.offsetTop };
         openWins[key] = win;
         addTaskButton(win, tbLabel || title);
         addResizeHandles(win);
@@ -5820,6 +6159,7 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         var st = null;
         bar.addEventListener("pointerdown", function (e) {
           if (e.target && e.target.closest && e.target.closest("button")) return;
+          if (isPhone()) return; /* phone sheets and the mini bar do not drag */
           if (win._max) return; /* a maximized window does not drag */
           var r = win.getBoundingClientRect();
           st = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
@@ -5864,6 +6204,7 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         b.setAttribute("aria-label", maxed ? T("restoreSize") : T("maximize"));
       }
       function toggleMaximize(win) {
+        if (isPhone()) return; /* phone sheets are already near-full */
         if (win._key === "player") return; /* player size is fixed: no maximize */
         if (win._max) {
           var r = win._max;
@@ -5901,6 +6242,7 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
       function wireResize(win, handle, mode) {
         var st = null;
         handle.addEventListener("pointerdown", function (e) {
+          if (isPhone()) return; /* phone sheets do not resize */
           if (win._key === "player") return; /* player size is fixed: no resize */
           if (win._max) return;
           var r = win.getBoundingClientRect();
@@ -6335,51 +6677,66 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         body.appendChild(reader);
       }
 
-      /* ---------- the ring: the desktop's hidden switch ----------
-         The wallpaper (assets/poolroom-wallpaper.jpg, 1216x832)
-         fills the desktop with object-fit: cover, centred. The
-         ring on the man's hand in it is marked in
-         assets/poolroom-mask.png (same 1216x832 canvas, white
-         ground, a small red arc over the ring), and the touch
-         test is the same per-pixel mask method the entrance
-         mirror uses: the mask is drawn once to an offscreen
-         canvas, its red pixels are collected, and their bounding
-         box centre is the ring's centre. The hit area is those
-         red pixels dilated just enough that the whole touch
-         circle comes to about 55 image pixels in radius, so the
-         tiny ring stays easy to tap. The invisible hotspot
-         button is laid over that circle, un-projected through
-         the same cover geometry the mirror mask uses —
-         scale = max(frameW/1216, frameH/832), overflow cropped
-         symmetrically — so it stays glued to the ring at any
-         screen size, and a click is checked against the dilated
-         red pixels before the gallery opens (keyboard activation
-         opens it directly, as at the entrance). Until the mask
-         has loaded — or if it never does — a plain circle at the
-         mask's centre (552, 286) stands in, so the switch is
-         never dead. A ResizeObserver on the wallpaper image
-         keeps it placed through every change of the desktop's
-         shape (window resizes, the player panel docking and
-         freeing the right strip, entering the desktop), and a
-         window resize listener backs it up. Because the hotspot
-         is a real <button>, the usual tap sound and sparkle
-         burst fire on the press through the page-wide listeners,
-         untouched. */
+      /* ---------- the ring: the hidden switch ----------
+         Two wallpapers share the desktop: the landscape picture
+         (assets/poolroom-wallpaper.jpg, 1216x832) on tablets and
+         desktops, and a portrait one made for phones
+         (assets/poolroom-wallpaper-mobile.jpg, 832x1216) at
+         max-width 640px — the <picture> source and the phoneMq
+         breakpoint pick the same variant. Both fill the screen
+         with object-fit: cover, centred, so both use the same
+         cover geometry; only the canvas size, the ring's place
+         in it and its mask differ. Each mask (white ground, a
+         small red arc over the ring on the man's hand) is read
+         per pixel once, its red pixels collected and their
+         bounding-box centre taken as the ring's centre; the hit
+         area is those pixels dilated so the whole touch circle
+         comes to about 55 image pixels in radius, so the tiny
+         ring stays easy to tap. The invisible hotspot button is
+         laid over that circle, un-projected through the cover
+         geometry — scale = max(frameW/w, frameH/h), overflow
+         cropped symmetrically — so it stays glued to the ring
+         at any screen size, and a click is checked against the
+         dilated red pixels of the variant on screen before the
+         gallery opens (keyboard activation opens it directly,
+         as at the entrance). Until a mask has loaded — or if it
+         never does — a plain circle at the mask's centre stands
+         in, so the switch is never dead. Crossing the phone
+         breakpoint re-places the hotspot and reloads the water
+         glass's wallpaper texture (its loaders register in
+         wallTexReloaders) so the pseudo-refraction always bends
+         the picture actually on screen. A ResizeObserver on the
+         wallpaper image keeps the hotspot placed through every
+         change of the desktop's shape (window resizes, the
+         player panel docking and freeing the right strip,
+         entering the desktop), and a window resize listener
+         backs it up. Because the hotspot is a real <button>,
+         the usual tap sound and sparkle burst fire on the press
+         through the page-wide listeners, untouched. */
       var wallImg = document.querySelector(".desk-wall");
       var ringHotspot = document.getElementById("ring-hotspot");
       var RING_R = 55;
-      var WALL_W = 1216, WALL_H = 832;
-      var ringCx = 552, ringCy = 286; /* the mask's centre, until the mask is read */
-      var ringRed = null; /* [[x, y], ...] red mask pixels, once read */
-      var ringDilate = RING_R;
+      var WALL_DESKTOP = { w: 1216, h: 832, src: "assets/poolroom-wallpaper.jpg", mask: "assets/poolroom-mask.png", cx: 552, cy: 286, red: null, dilate: RING_R };
+      var WALL_MOBILE = { w: 832, h: 1216, src: "assets/poolroom-wallpaper-mobile.jpg", mask: "assets/poolroom-mask-mobile.png", cx: 560, cy: 538, red: null, dilate: RING_R };
+      function wallSpec() { return isPhone() ? WALL_MOBILE : WALL_DESKTOP; }
+      /* cover scale for whichever wallpaper is on screen */
+      function wallScale(r, spec) { return Math.max(r.width / spec.w, r.height / spec.h); }
+      var wallTexReloaders = []; /* water-glass texture loaders, called with the new src on a variant change */
+      /* on phones the cover scale can shrink the ring's touch
+         circle; floor it at a fingertip-friendly 26px there
+         (the hit test below widens by the same amount) */
+      function ringRadius(scale) {
+        return isPhone() ? Math.max(RING_R, 26 / scale) : RING_R;
+      }
       function placeRingHotspot() {
         if (!wallImg || !ringHotspot) return;
         var r = wallImg.getBoundingClientRect();
         if (!r.width || !r.height) return; /* desktop hidden: keep the last placement */
-        var scale = Math.max(r.width / WALL_W, r.height / WALL_H);
-        var cx = (r.width - WALL_W * scale) / 2 + ringCx * scale;
-        var cy = (r.height - WALL_H * scale) / 2 + ringCy * scale;
-        var rad = RING_R * scale;
+        var spec = wallSpec();
+        var scale = wallScale(r, spec);
+        var cx = (r.width - spec.w * scale) / 2 + spec.cx * scale;
+        var cy = (r.height - spec.h * scale) / 2 + spec.cy * scale;
+        var rad = ringRadius(scale) * scale;
         ringHotspot.style.left = (cx - rad) + "px";
         ringHotspot.style.top = (cy - rad) + "px";
         ringHotspot.style.width = (rad * 2) + "px";
@@ -6389,20 +6746,63 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         if (!wallImg) return true;
         var r = wallImg.getBoundingClientRect();
         if (!r.width || !r.height) return false;
-        var scale = Math.max(r.width / WALL_W, r.height / WALL_H);
+        var spec = wallSpec();
+        var scale = wallScale(r, spec);
         if (!scale) return false;
-        var x = ((clientX - r.left) - (r.width - WALL_W * scale) / 2) / scale;
-        var y = ((clientY - r.top) - (r.height - WALL_H * scale) / 2) / scale;
-        if (!ringRed) {
-          var dx = x - ringCx, dy = y - ringCy;
-          return dx * dx + dy * dy <= RING_R * RING_R;
+        var x = ((clientX - r.left) - (r.width - spec.w * scale) / 2) / scale;
+        var y = ((clientY - r.top) - (r.height - spec.h * scale) / 2) / scale;
+        var effR = ringRadius(scale);
+        if (!spec.red) {
+          var dx = x - spec.cx, dy = y - spec.cy;
+          return dx * dx + dy * dy <= effR * effR;
         }
-        var lim = ringDilate * ringDilate;
-        for (var i = 0; i < ringRed.length; i++) {
-          var px = x - ringRed[i][0], py = y - ringRed[i][1];
+        var dil = spec.dilate + (effR - RING_R);
+        var lim = dil * dil;
+        for (var i = 0; i < spec.red.length; i++) {
+          var px = x - spec.red[i][0], py = y - spec.red[i][1];
           if (px * px + py * py <= lim) return true;
         }
         return false;
+      }
+      function loadRingMask(spec) {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var c = document.createElement("canvas");
+            c.width = spec.w; c.height = spec.h;
+            var ctx = c.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, spec.w, spec.h);
+            var data = ctx.getImageData(0, 0, spec.w, spec.h).data;
+            var pts = [];
+            var minX = spec.w, maxX = -1, minY = spec.h, maxY = -1;
+            for (var y = 0; y < spec.h; y++) {
+              for (var x = 0; x < spec.w; x++) {
+                var i = (y * spec.w + x) * 4;
+                var rr = data[i], gg = data[i + 1], bb = data[i + 2];
+                if (rr > 150 && rr - gg > 70 && rr - bb > 70) {
+                  pts.push([x, y]);
+                  if (x < minX) minX = x;
+                  if (x > maxX) maxX = x;
+                  if (y < minY) minY = y;
+                  if (y > maxY) maxY = y;
+                }
+              }
+            }
+            if (!pts.length) return; /* no red found: keep the fallback circle */
+            spec.red = pts;
+            spec.cx = (minX + maxX) / 2;
+            spec.cy = (minY + maxY) / 2;
+            var maxD = 0;
+            for (var j = 0; j < pts.length; j++) {
+              var ddx = pts[j][0] - spec.cx, ddy = pts[j][1] - spec.cy;
+              var d = Math.sqrt(ddx * ddx + ddy * ddy);
+              if (d > maxD) maxD = d;
+            }
+            spec.dilate = Math.max(0, RING_R - maxD);
+            placeRingHotspot();
+          } catch (e) { /* mask unreadable: keep the fallback circle */ }
+        };
+        img.src = spec.mask;
       }
       if (ringHotspot) {
         ringHotspot.addEventListener("click", function (e) {
@@ -6415,44 +6815,17 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         if (window.ResizeObserver && wallImg) {
           new ResizeObserver(placeRingHotspot).observe(wallImg);
         }
-        var ringMaskImg = new Image();
-        ringMaskImg.onload = function () {
-          try {
-            var c = document.createElement("canvas");
-            c.width = WALL_W; c.height = WALL_H;
-            var ctx = c.getContext("2d", { willReadFrequently: true });
-            ctx.drawImage(ringMaskImg, 0, 0, WALL_W, WALL_H);
-            var data = ctx.getImageData(0, 0, WALL_W, WALL_H).data;
-            var pts = [];
-            var minX = WALL_W, maxX = -1, minY = WALL_H, maxY = -1;
-            for (var y = 0; y < WALL_H; y++) {
-              for (var x = 0; x < WALL_W; x++) {
-                var i = (y * WALL_W + x) * 4;
-                var rr = data[i], gg = data[i + 1], bb = data[i + 2];
-                if (rr > 150 && rr - gg > 70 && rr - bb > 70) {
-                  pts.push([x, y]);
-                  if (x < minX) minX = x;
-                  if (x > maxX) maxX = x;
-                  if (y < minY) minY = y;
-                  if (y > maxY) maxY = y;
-                }
-              }
-            }
-            if (!pts.length) return; /* no red found: keep the fallback circle */
-            ringRed = pts;
-            ringCx = (minX + maxX) / 2;
-            ringCy = (minY + maxY) / 2;
-            var maxD = 0;
-            for (var j = 0; j < pts.length; j++) {
-              var ddx = pts[j][0] - ringCx, ddy = pts[j][1] - ringCy;
-              var d = Math.sqrt(ddx * ddx + ddy * ddy);
-              if (d > maxD) maxD = d;
-            }
-            ringDilate = Math.max(0, RING_R - maxD);
+        loadRingMask(WALL_DESKTOP);
+        loadRingMask(WALL_MOBILE);
+        if (phoneMq) {
+          var onWallVariant = function () {
             placeRingHotspot();
-          } catch (e) { /* mask unreadable: keep the fallback circle */ }
-        };
-        ringMaskImg.src = "assets/poolroom-mask.png";
+            var src = wallSpec().src;
+            for (var i = 0; i < wallTexReloaders.length; i++) wallTexReloaders[i](src);
+          };
+          if (phoneMq.addEventListener) phoneMq.addEventListener("change", onWallVariant);
+          else if (phoneMq.addListener) phoneMq.addListener(onWallVariant);
+        }
       }
 
       /* ---------- copy helper (used by each room window's copy button) ---------- */
@@ -7423,18 +7796,23 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
                         new Uint8Array([0, 0, 0, 255]));
           var hasWall = 0;
-          (function loadWall() {
+          var wallTexSeq = 0;
+          function loadWallTexture(src) {
+            var seq = ++wallTexSeq;
             var img = new Image();
             img.onload = function () {
+              if (seq !== wallTexSeq) return; /* a newer wallpaper variant superseded this load */
               try {
+                var iw = img.naturalWidth || wallSpec().w;
+                var ih = img.naturalHeight || wallSpec().h;
                 var c1 = document.createElement("canvas");
-                c1.width = 608; c1.height = 416;
-                c1.getContext("2d").drawImage(img, 0, 0, 608, 416);
+                c1.width = Math.round(iw / 2); c1.height = Math.round(ih / 2);
+                c1.getContext("2d").drawImage(img, 0, 0, c1.width, c1.height);
                 var c2 = document.createElement("canvas");
-                c2.width = 304; c2.height = 208;
+                c2.width = Math.round(iw / 4); c2.height = Math.round(ih / 4);
                 var g2 = c2.getContext("2d");
                 g2.imageSmoothingEnabled = true;
-                g2.drawImage(c1, 0, 0, 304, 208);
+                g2.drawImage(c1, 0, 0, c2.width, c2.height);
                 gl.bindTexture(gl.TEXTURE_2D, wallTex);
                 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);
@@ -7443,9 +7821,11 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
                 if (active() && !rafId && sizeCanvas()) render(0);
               } catch (e) { hasWall = 0; }
             };
-            img.onerror = function () { hasWall = 0; };
-            img.src = (wallImg && (wallImg.currentSrc || wallImg.src)) || "assets/poolroom-wallpaper.jpg";
-          })();
+            img.onerror = function () { if (seq === wallTexSeq) hasWall = 0; };
+            img.src = src || wallSpec().src;
+          }
+          loadWallTexture();
+          wallTexReloaders.push(loadWallTexture);
 
           /* where the pane sits over the wallpaper, in image UV:
              same cover geometry as the ring hotspot */
@@ -7454,8 +7834,9 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
             var pr = playerEl.getBoundingClientRect();
             var wr = wallImg.getBoundingClientRect();
             if (!pr.width || !wr.width) { gl.uniform1f(uHasWall, 0); return; }
-            var scale = Math.max(wr.width / WALL_W, wr.height / WALL_H);
-            var dispW = WALL_W * scale, dispH = WALL_H * scale;
+            var spec = wallSpec();
+            var scale = wallScale(wr, spec);
+            var dispW = spec.w * scale, dispH = spec.h * scale;
             var offX = wr.left + (wr.width - dispW) / 2;
             var offY = wr.top + (wr.height - dispH) / 2;
             var originU = (pr.left - offX) / dispW;
@@ -7471,11 +7852,11 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
             if (!w || !h) return false;
             if (w === cssW && h === cssH && canvas.width) return true;
             cssW = w; cssH = h;
-            var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            var dpr = Math.min(window.devicePixelRatio || 1, isPhone() ? 1 : 1.5);
             canvas.width = Math.round(w * dpr);
             canvas.height = Math.round(h * dpr);
-            var nw = Math.max(64, Math.min(240, Math.round(w / 2)));
-            var nh = Math.max(64, Math.min(300, Math.round(h / 2)));
+            var nw = Math.max(64, Math.min(isPhone() ? 180 : 240, Math.round(w / (isPhone() ? 3 : 2))));
+            var nh = Math.max(64, Math.min(isPhone() ? 220 : 300, Math.round(h / (isPhone() ? 3 : 2))));
             if (nw !== simW || nh !== simH) { simW = nw; simH = nh; allocState(); }
             return true;
           }
@@ -8472,18 +8853,23 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
                         new Uint8Array([0, 0, 0, 255]));
-          (function loadWall() {
+          var wallTexSeq = 0;
+          function loadWallTexture(src) {
+            var seq = ++wallTexSeq;
             var img = new Image();
             img.onload = function () {
+              if (seq !== wallTexSeq) return; /* a newer wallpaper variant superseded this load */
               try {
+                var iw = img.naturalWidth || wallSpec().w;
+                var ih = img.naturalHeight || wallSpec().h;
                 var c1 = document.createElement("canvas");
-                c1.width = 608; c1.height = 416;
-                c1.getContext("2d").drawImage(img, 0, 0, 608, 416);
+                c1.width = Math.round(iw / 2); c1.height = Math.round(ih / 2);
+                c1.getContext("2d").drawImage(img, 0, 0, c1.width, c1.height);
                 var c2 = document.createElement("canvas");
-                c2.width = 304; c2.height = 208;
+                c2.width = Math.round(iw / 4); c2.height = Math.round(ih / 4);
                 var g2 = c2.getContext("2d");
                 g2.imageSmoothingEnabled = true;
-                g2.drawImage(c1, 0, 0, 304, 208);
+                g2.drawImage(c1, 0, 0, c2.width, c2.height);
                 gl.bindTexture(gl.TEXTURE_2D, wallTex);
                 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);
@@ -8493,9 +8879,11 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
                 wake();
               } catch (e) { hasWall = 0; }
             };
-            img.onerror = function () { hasWall = 0; };
-            img.src = (wallImg && (wallImg.currentSrc || wallImg.src)) || "assets/poolroom-wallpaper.jpg";
-          })();
+            img.onerror = function () { if (seq === wallTexSeq) hasWall = 0; };
+            img.src = src || wallSpec().src;
+          }
+          loadWallTexture();
+          wallTexReloaders.push(loadWallTexture);
 
           canvas.addEventListener("webglcontextlost", function () {
             /* the slab dies with its context: hand the window
@@ -8587,8 +8975,9 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
           var pr = current.getBoundingClientRect();
           var wr = wallImg.getBoundingClientRect();
           if (!pr.width || !wr.width) { gl.uniform1f(uHasWall, 0); return; }
-          var scale = Math.max(wr.width / WALL_W, wr.height / WALL_H);
-          var dispW = WALL_W * scale, dispH = WALL_H * scale;
+          var spec = wallSpec();
+          var scale = wallScale(wr, spec);
+          var dispW = spec.w * scale, dispH = spec.h * scale;
           var offX = wr.left + (wr.width - dispW) / 2;
           var offY = wr.top + (wr.height - dispH) / 2;
           var originU = (pr.left - offX) / dispW;
@@ -8599,10 +8988,11 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
           gl.uniform2f(uWallScale, scaleU, scaleV);
         }
         function desiredSim(w, h) {
-          var cap = cpuSim ? 208 : 300;
+          var cap = isPhone() ? 180 : (cpuSim ? 208 : 300);
+          var div = isPhone() ? 3.4 : 2.6;
           return {
-            w: Math.max(48, Math.min(cap, Math.round(w / 2.6))),
-            h: Math.max(48, Math.min(cap, Math.round(h / 2.6)))
+            w: Math.max(48, Math.min(cap, Math.round(w / div))),
+            h: Math.max(48, Math.min(cap, Math.round(h / div)))
           };
         }
         /* size the canvas to the pane; the simulation grid is
@@ -8931,19 +9321,32 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
       addTaskButton(playerWin, "PLAYER");
       playerWin.addEventListener("pointerdown", function () { focusWindow(playerWin); });
       wireWinDrag(playerWin, document.getElementById("player-bar"));
-      document.getElementById("player-min").addEventListener("click", function () { minimizeWindow(playerWin); });
+      document.getElementById("player-min").addEventListener("click", function () { playerWin.classList.remove("phone-expanded"); minimizeWindow(playerWin); });
       playerWin._maxBtn = document.getElementById("player-max");
       playerWin._maxBtn.addEventListener("click", function () { toggleMaximize(playerWin); });
-      document.getElementById("player-close").addEventListener("click", function () { minimizeWindow(playerWin); });
+      document.getElementById("player-close").addEventListener("click", function () { playerWin.classList.remove("phone-expanded"); minimizeWindow(playerWin); });
+      /* phone mini bar: tapping the bar itself (never a button,
+         the seek slider or the plot link) expands it into a
+         taller sheet with the jacket, plot line and lyrics, and
+         tapping again folds it back to the resident mini bar */
+      playerWin.addEventListener("click", function (e) {
+        if (!isPhone()) return;
+        var t = e.target;
+        if (t && t.closest && t.closest("button, input, a")) return;
+        playerWin.classList.toggle("phone-expanded");
+        focusWindow(playerWin);
+      });
       /* no addResizeHandles(playerWin): the player's size is fixed */
       var playerPlaced = false;
       var playerCompact = false;
+      var playerPhone = false;
       /* wide desktops: the fixed ratio size (34% x 55%). Position
          may come from the saved geometry; the size is always the
          fixed default — applyGeom enforces that for the player
          regardless of what was saved */
       function placePlayerFixed() {
         playerCompact = false;
+        playerPhone = false;
         var sp = savedGeom.player;
         var g = {
           l: (sp && sp.l != null) ? sp.l : DEFAULT_GEOM.player.l,
@@ -8960,6 +9363,7 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
          content-driven height, with no saved geometry */
       function placePlayerCompact() {
         playerCompact = true;
+        playerPhone = false;
         playerWin._geo = null;
         playerWin.style.width = "";
         playerWin.style.height = "";
@@ -8968,12 +9372,25 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         playerWin.style.left = Math.max(8, desk.width - w - 14) + "px";
         playerWin.style.top = "14px";
       }
+      /* phones: the mini bar's geometry is pure stylesheet
+         (FINAL 13) — inline desktop placement is cleared and
+         nothing is read from or written to the saved geometry */
+      function placePlayerPhone() {
+        playerPhone = true;
+        playerCompact = true;
+        playerWin._geo = null;
+        playerWin.style.left = "";
+        playerWin.style.top = "";
+        playerWin.style.width = "";
+        playerWin.style.height = "";
+      }
       function placePlayer() {
         if (playerPlaced) return;
         var desk = winLayer.getBoundingClientRect();
         if (!desk.width) return;
         playerPlaced = true;
-        if (desk.width < 700) placePlayerCompact();
+        if (isPhone()) placePlayerPhone();
+        else if (desk.width < 700) placePlayerCompact();
         else placePlayerFixed();
         focusWindow(playerWin);
       }
@@ -8987,18 +9404,35 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         if (deskResizeTimer) clearTimeout(deskResizeTimer);
         deskResizeTimer = setTimeout(function () {
           var desk = winLayer.getBoundingClientRect();
+          if (isPhone()) {
+            /* sheets and the mini bar are stylesheet geometry;
+               saved desktop shapes stay untouched underneath */
+            if (playerPlaced && !playerPhone) placePlayerPhone();
+            return;
+          }
           var wins = winLayer.children;
           for (var i = 0; i < wins.length; i++) {
             var w = wins[i];
             if (w === playerWin) continue; /* handled just below */
             if (!w._max && w._geo) applyGeom(w, w._geo);
+            else if (!w._max && !w.style.left) {
+              /* opened as a phone sheet, now on a wider screen:
+                 give it a plain cascade spot (unsaved until the
+                 visitor actually drags or resizes it) */
+              var nx = 118 + i * CASCADE_STEP, ny = 18 + i * CASCADE_STEP;
+              nx = Math.max(8, Math.min(nx, Math.max(8, desk.width - w.offsetWidth - 8)));
+              ny = Math.max(8, Math.min(ny, Math.max(8, desk.height - 170)));
+              w.style.left = nx + "px";
+              w.style.top = ny + "px";
+            }
           }
-          /* the player crosses between its two placements only
-             when the screen crosses the 700px line, so a resize
-             inside one regime never snaps a dragged player back */
+          /* the player crosses between its placements only when
+             the screen crosses the phone / 700px lines, so a
+             resize inside one regime never snaps a dragged
+             player back */
           if (playerPlaced && !playerWin._max) {
-            if (desk.width < 700) { if (!playerCompact) placePlayerCompact(); }
-            else if (playerCompact) placePlayerFixed();
+            if (desk.width < 700) { if (!playerCompact || playerPhone) placePlayerCompact(); }
+            else if (playerCompact || playerPhone) placePlayerFixed();
             else if (playerWin._geo) applyGeom(playerWin, playerWin._geo);
           }
         }, 120);
