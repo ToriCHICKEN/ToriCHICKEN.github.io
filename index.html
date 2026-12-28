@@ -4014,6 +4014,213 @@
         #icons .dicon-label { font-size: 9px; }
       }
     </style>
+    <style>
+      /* ---------- FINAL 14: DOLCE icon distribution ----------
+         A third desktop folder, in the same grammar as the rest:
+         the window itself is the shared water glass (the FINAL 12
+         canvas follows whichever window is focused, this one
+         included), content sits directly on the glass with no
+         inner panels, and type inside is opaque white. The fruit
+         folders are the transparent sticker pictures themselves,
+         shown whole; each opens its own window holding the
+         talk-profile icons under GIRL / WOMAN / BOY / MAN
+         headings, as square frames over a DL button in the music
+         room's shape (a fruit with no icons yet keeps four
+         labelled placeholder frames). The
+         desktop label keeps the poolroom rule (deep teal, white
+         halo, no backing) through the shared #icons rules; the
+         DOLCE / fruit / slot lettering is the same in every
+         language. */
+      .win-dolce { width: min(700px, calc(100% - 20px)); }
+      .win-dolce-fruit { width: min(680px, calc(100% - 20px)); }
+
+      /* terms of use at the top of the DOLCE window, above the
+         fruit folders: plain white type directly on the glass,
+         closed off from the grid by one hairline */
+      .dolce-terms {
+        padding: 8px 2px 22px;
+        border-bottom: 1px solid rgba(255, 255, 255, .3);
+        color: #ffffff;
+      }
+      .dolce-terms-title {
+        margin: 0;
+        font-size: 15px; font-weight: 700; letter-spacing: .22em;
+        line-height: 1.6;
+      }
+      .dolce-terms-label {
+        margin-top: 16px;
+        font-family: var(--mono);
+        font-size: 12px; font-weight: 500; letter-spacing: .3em;
+        line-height: 1.5;
+      }
+      .dolce-terms-list {
+        margin: 6px 0 0; padding: 0;
+        list-style: none;
+      }
+      .dolce-terms-list li {
+        font-size: 13.5px; line-height: 1.95; letter-spacing: .05em;
+        overflow-wrap: break-word;
+      }
+
+      /* fruit folders: a grid of sticker pictures with their
+         Italian names under them, no card ground */
+      .dolce-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 26px 14px;
+        padding-top: 6px;
+      }
+      .dolce-folder {
+        background: none; border: none;
+        padding: 8px 4px 6px;
+        display: flex; flex-direction: column; align-items: center; gap: 10px;
+        font: inherit; color: #ffffff;
+        border-radius: 14px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .dolce-folder img {
+        width: 92px; height: 92px;
+        object-fit: contain; display: block;
+        filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .35));
+      }
+      .dolce-folder-name {
+        font-family: var(--mono);
+        font-size: 12px; font-weight: 500; letter-spacing: .14em;
+        line-height: 1.5; text-align: center;
+        color: #ffffff;
+        padding: 1px 7px; border-radius: 3px;
+      }
+      .dolce-folder:hover .dolce-folder-name,
+      .dolce-folder:focus-visible .dolce-folder-name {
+        background: rgba(10, 10, 9, .82);
+      }
+      .dolce-folder:focus-visible {
+        outline: 1px solid rgba(255, 255, 255, .75);
+        outline-offset: 2px;
+      }
+      .dolce-folder:active img { transform: scale(.96); }
+      @media (prefers-reduced-motion: reduce) {
+        .dolce-folder:active img { transform: none; }
+      }
+
+      /* one fruit: its sticker beside the name, then the four
+         profile slots in a row */
+      .dolce-fruit-head {
+        display: flex; align-items: center; gap: 16px;
+      }
+      .dolce-fruit-head img {
+        width: 58px; height: 58px; flex: none;
+        object-fit: contain; display: block;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35));
+      }
+      .win-body .dolce-fruit-head .detail-name { margin: 0; }
+      /* the Italian reading beside the fruit name, in katakana,
+         shown as-is in every language */
+      .dolce-fruit-reading {
+        margin-left: .55em;
+        font-size: 14px; font-weight: 500; letter-spacing: .18em;
+        color: var(--ink-soft); white-space: nowrap;
+      }
+      .dolce-slots {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px 16px;
+        padding-top: 6px;
+      }
+      .dolce-slot {
+        display: flex; flex-direction: column; align-items: stretch;
+        min-width: 0;
+      }
+      /* the square frame: a finished icon fills it edge to edge;
+         until then it is a dark placeholder sleeve, like the
+         placeholder jackets, carrying the slot's name */
+      .dolce-slot-frame {
+        aspect-ratio: 1 / 1;
+        border: 1px solid rgba(255, 255, 255, .4);
+        background: rgba(0, 0, 0, .3);
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden;
+      }
+      .dolce-slot-frame img {
+        width: 100%; height: 100%;
+        object-fit: cover; display: block;
+      }
+      .dolce-slot-ph {
+        font-family: var(--mono);
+        font-size: 13px; font-weight: 500; letter-spacing: .3em;
+        /* the tracking hangs off the right edge; nudge back so
+           the word sits optically centred */
+        margin-right: -.3em;
+        color: rgba(255, 255, 255, .75);
+      }
+      .dolce-slot-name {
+        margin-top: 12px;
+        font-family: var(--mono);
+        font-size: 12.5px; font-weight: 500; letter-spacing: .22em;
+        line-height: 1.5; text-align: center;
+        color: #ffffff;
+      }
+      .dolce-slot .dl-btn {
+        margin-top: 10px;
+        justify-content: center;
+        min-height: 44px;
+      }
+      /* a fruit with pictures: one section per category, its
+         heading over a row of icon frames, each with its own
+         DL button under it */
+      .dolce-cat { padding-top: 26px; }
+      .dolce-cat:first-of-type { padding-top: 6px; }
+      .dolce-cat-name {
+        font-family: var(--mono);
+        font-size: 13px; font-weight: 500; letter-spacing: .3em;
+        line-height: 1.5;
+        color: #ffffff;
+        margin: 0 0 14px;
+      }
+      .dolce-cat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px 16px;
+      }
+      /* a slot with no picture yet: the DL button stays visible
+         but plainly off — dimmed, no red, no hover fill */
+      .win-body button.dl-btn:disabled {
+        color: rgba(255, 255, 255, .5) !important;
+        border-color: rgba(255, 255, 255, .35) !important;
+        background: none !important;
+        cursor: var(--cursor-arrow);
+      }
+
+      /* phones: the sheet rules already stretch the window;
+         fruit folders go three across, profile slots two */
+      @media (max-width: 640px) {
+        .dolce-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 20px 8px;
+        }
+        .dolce-folder { padding: 6px 2px 4px; gap: 8px; }
+        .dolce-folder img { width: 76px; height: 76px; }
+        .dolce-folder-name { font-size: 10.5px; letter-spacing: .08em; }
+        .dolce-slots {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 20px 14px;
+        }
+        .dolce-cat { padding-top: 22px; }
+        .dolce-cat:first-of-type { padding-top: 4px; }
+        .dolce-cat-grid { gap: 18px 10px; }
+        .dolce-fruit-head img { width: 48px; height: 48px; }
+      }
+      /* short phone screens: three home icons now share the left
+         column, so the column shrinks a step further to keep all
+         of them above the resident mini player */
+      @media (max-width: 640px) and (max-height: 520px) {
+        .icons { gap: 6px; }
+        .dicon { min-height: 58px; }
+        .dicon-tile { width: 34px; height: 34px; }
+        .dicon-tile svg { width: 31px; height: 31px; }
+        .dicon-note svg { width: 27px; height: 27px; }
+      }
+    </style>
   </head>
   <body>
 
@@ -4241,6 +4448,11 @@
           repeat: ["リピート：オフ", "リピート：全曲リピート", "リピート：1曲リピート"],
           openFolderIcon: "CHARACTERSのフォルダを開く",
           openMusicIcon: "MUSICの窓を開く",
+          openDolceIcon: "DOLCEのフォルダを開く",
+          dolceTermsTitle: "利用規約",
+          dolceTermsNg1: "・画像を用いて新たにプロットを作る行為",
+          dolceTermsNg2: "・自作発言",
+          dolceTermsOk1: "・各種SNSアイコン等トークプロフィール外での使用",
           openGalleryWin: "🌈🌙gallery.zip を開く",
           galleryEmpty: "まだ画像はありません。",
           galleryBack: "← 一覧へ戻る",
@@ -4288,6 +4500,11 @@
           repeat: ["Repeat: off", "Repeat: all", "Repeat: one"],
           openFolderIcon: "Open the CHARACTERS folder",
           openMusicIcon: "Open the MUSIC window",
+          openDolceIcon: "Open the DOLCE folder",
+          dolceTermsTitle: "Terms of Use",
+          dolceTermsNg1: "・Creating a new plot using these images",
+          dolceTermsNg2: "・Claiming them as your own work",
+          dolceTermsOk1: "・Use outside talk profiles, such as SNS icons",
           openGalleryWin: "Open 🌈🌙gallery.zip",
           galleryEmpty: "No images yet.",
           galleryBack: "← Back to list",
@@ -4335,6 +4552,11 @@
           repeat: ["반복: 끔", "반복: 전체 반복", "반복: 한 곡 반복"],
           openFolderIcon: "CHARACTERS 폴더 열기",
           openMusicIcon: "MUSIC 창 열기",
+          openDolceIcon: "DOLCE 폴더 열기",
+          dolceTermsTitle: "이용 규약",
+          dolceTermsNg1: "・이 이미지로 새 플롯을 만드는 행위",
+          dolceTermsNg2: "・자작 발언",
+          dolceTermsOk1: "・SNS 아이콘 등 토크 프로필 외에서의 사용",
           openGalleryWin: "🌈🌙gallery.zip 열기",
           galleryEmpty: "아직 이미지가 없습니다.",
           galleryBack: "← 목록으로",
@@ -5775,10 +5997,11 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
       /* returning to the entrance lives in the start menu now */
 
       /* ---------- desktop icons: one folder for the residents,
-         the music room direct ----------
+         the music room direct, and the DOLCE folder ----------
          Two steps, like a real PC: the folder window holds every
          resident's face icon; picking one opens that resident's own
-         record window. */
+         record window. DOLCE works the same way one level deeper:
+         fruit folders inside, each opening its own window. */
       var NOTE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" /></svg>';
       var FOLDER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5A1.5 1.5 0 0 1 4 5h5l2 2.2h9A1.5 1.5 0 0 1 21.5 8.7V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18z" fill="#f6c453" stroke="#c07f13" stroke-width="1.1" /><path d="M2.5 9.5h19" stroke="#c07f13" stroke-width="1.1" /></svg>';
       function buildIcons() {
@@ -5813,6 +6036,21 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         mlabel.textContent = "MUSIC";
         m.appendChild(mtile); m.appendChild(mlabel);
         m.addEventListener("click", function () { openMusicWindow(); });
+        var d = document.createElement("button");
+        d.type = "button";
+        d.className = "dicon";
+        d.setAttribute("aria-label", T("openDolceIcon"));
+        d.setAttribute("data-i18n-aria", "openDolceIcon");
+        var dtile = document.createElement("span");
+        dtile.className = "dicon-tile";
+        dtile.innerHTML = FOLDER_SVG;
+        var dlabel = document.createElement("span");
+        dlabel.className = "dicon-label";
+        dlabel.textContent = "DOLCE";
+        d.appendChild(dtile); d.appendChild(dlabel);
+        d.addEventListener("click", function () { openDolceWindow(); });
+        /* column order: CHARACTERS, DOLCE, then MUSIC under them */
+        wrap.appendChild(d);
         wrap.appendChild(m);
       }
       /* folder listing: each resident as a music-room-sized card —
@@ -5859,6 +6097,241 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         grid.className = "char-grid";
         buildFolderIcons(grid);
         body.appendChild(grid);
+      }
+
+      /* ---------- DOLCE: talk-profile icons, by fruit ----------
+         The DOLCE window holds one folder per fruit, named by its
+         Italian codename and pictured by the fruit's transparent
+         sticker (assets/dolce-<id>.png). Opening a folder opens
+         that fruit's own window. A fruit with pictures shows one
+         section per category in GIRL / WOMAN / BOY / MAN order:
+         the category heading over its icons in a grid, each icon
+         a square frame over its own DL button, which downloads
+         the picture under its file name. To publish icons, drop
+         the pictures into assets/ and list their paths in the
+         category's array below, in display order. A fruit whose
+         arrays are all still empty keeps the four labelled
+         placeholder frames with disabled DL buttons. The DOLCE,
+         fruit and category names, and the katakana reading
+         beside the fruit name in its window, are the same in
+         every language. */
+      var DOLCE_SLOTS = ["GIRL", "WOMAN", "BOY", "MAN"];
+      /* Folder order follows the order the fruit icons were sent
+         in. */
+      var DOLCE_FRUITS = [
+        { id: "fragola",   name: "FRAGOLA", reading: "フラーゴラ",   icons: {
+            GIRL:  ["assets/fragola-girl-1.jpg", "assets/fragola-girl-2.jpg", "assets/fragola-girl-3.jpg"],
+            WOMAN: ["assets/fragola-woman-1.jpg", "assets/fragola-woman-2.jpg", "assets/fragola-woman-3.jpg"],
+            BOY:   ["assets/fragola-boy-1.jpg", "assets/fragola-boy-2.jpg", "assets/fragola-boy-3.jpg"],
+            MAN:   ["assets/fragola-man-1.jpg", "assets/fragola-man-2.jpg", "assets/fragola-man-3.jpg"] } },
+        { id: "banana",    name: "BANANA", reading: "バナーナ",    icons: {
+            GIRL:  ["assets/banana-girl-1.jpg", "assets/banana-girl-2.jpg", "assets/banana-girl-3.jpg"],
+            WOMAN: ["assets/banana-woman-1.jpg", "assets/banana-woman-2.jpg", "assets/banana-woman-3.jpg"],
+            BOY:   ["assets/banana-boy-1.jpg", "assets/banana-boy-2.jpg", "assets/banana-boy-3.jpg"],
+            MAN:   ["assets/banana-man-1.jpg", "assets/banana-man-2.jpg", "assets/banana-man-3.jpg"] } },
+        { id: "pera",      name: "PERA", reading: "ペーラ",      icons: {
+            GIRL:  ["assets/pera-girl-1.jpg", "assets/pera-girl-2.jpg", "assets/pera-girl-3.jpg"],
+            WOMAN: ["assets/pera-woman-1.jpg", "assets/pera-woman-2.jpg", "assets/pera-woman-3.jpg"],
+            BOY:   ["assets/pera-boy-1.jpg", "assets/pera-boy-2.jpg", "assets/pera-boy-3.jpg"],
+            MAN:   ["assets/pera-man-1.jpg", "assets/pera-man-2.jpg", "assets/pera-man-3.jpg"] } },
+        { id: "limone",    name: "LIMONE", reading: "リモーネ",    icons: {
+            GIRL:  ["assets/limone-girl-1.jpg", "assets/limone-girl-2.jpg", "assets/limone-girl-3.jpg"],
+            WOMAN: ["assets/limone-woman-1.jpg", "assets/limone-woman-2.jpg", "assets/limone-woman-3.jpg"],
+            BOY:   ["assets/limone-boy-1.jpg", "assets/limone-boy-2.jpg", "assets/limone-boy-3.jpg"],
+            MAN:   ["assets/limone-man-1.jpg", "assets/limone-man-2.jpg", "assets/limone-man-3.jpg"] } },
+        { id: "uva",       name: "UVA", reading: "ウーヴァ",       icons: {
+            GIRL:  ["assets/uva-girl-1.jpg", "assets/uva-girl-2.jpg", "assets/uva-girl-3.jpg"],
+            WOMAN: ["assets/uva-woman-1.jpg", "assets/uva-woman-2.jpg", "assets/uva-woman-3.jpg"],
+            BOY:   ["assets/uva-boy-1.jpg", "assets/uva-boy-2.jpg", "assets/uva-boy-3.jpg"],
+            MAN:   ["assets/uva-man-1.jpg", "assets/uva-man-2.jpg", "assets/uva-man-3.jpg"] } },
+        { id: "lampone",   name: "LAMPONE", reading: "ランポーネ",   icons: {
+            GIRL:  ["assets/lampone-girl-1.jpg", "assets/lampone-girl-2.jpg", "assets/lampone-girl-3.jpg"],
+            WOMAN: ["assets/lampone-woman-1.jpg", "assets/lampone-woman-2.jpg", "assets/lampone-woman-3.jpg"],
+            BOY:   ["assets/lampone-boy-1.jpg", "assets/lampone-boy-2.jpg", "assets/lampone-boy-3.jpg"],
+            MAN:   ["assets/lampone-man-1.jpg", "assets/lampone-man-2.jpg", "assets/lampone-man-3.jpg"] } },
+        { id: "ciliegia",  name: "CILIEGIA", reading: "チリエージャ",  icons: {
+            GIRL:  ["assets/ciliegia-girl-1.jpg", "assets/ciliegia-girl-2.jpg", "assets/ciliegia-girl-3.jpg"],
+            WOMAN: ["assets/ciliegia-woman-1.jpg", "assets/ciliegia-woman-2.jpg", "assets/ciliegia-woman-3.jpg"],
+            BOY:   ["assets/ciliegia-boy-1.jpg", "assets/ciliegia-boy-2.jpg", "assets/ciliegia-boy-3.jpg"],
+            MAN:   ["assets/ciliegia-man-1.jpg", "assets/ciliegia-man-2.jpg", "assets/ciliegia-man-3.jpg"] } },
+        { id: "albicocca", name: "ALBICOCCA", reading: "アルビコッカ", icons: {
+            GIRL:  ["assets/albicocca-girl-1.jpg", "assets/albicocca-girl-2.jpg", "assets/albicocca-girl-3.jpg"],
+            WOMAN: ["assets/albicocca-woman-1.jpg", "assets/albicocca-woman-2.jpg", "assets/albicocca-woman-3.jpg"],
+            BOY:   ["assets/albicocca-boy-1.jpg", "assets/albicocca-boy-2.jpg", "assets/albicocca-boy-3.jpg"],
+            MAN:   ["assets/albicocca-man-1.jpg", "assets/albicocca-man-2.jpg", "assets/albicocca-man-3.jpg"] } },
+        { id: "anguria",   name: "ANGURIA", reading: "アングリア",   icons: {
+            GIRL:  ["assets/anguria-girl-1.jpg", "assets/anguria-girl-2.jpg", "assets/anguria-girl-3.jpg"],
+            WOMAN: ["assets/anguria-woman-1.jpg", "assets/anguria-woman-2.jpg", "assets/anguria-woman-3.jpg"],
+            BOY:   ["assets/anguria-boy-1.jpg", "assets/anguria-boy-2.jpg", "assets/anguria-boy-3.jpg"],
+            MAN:   ["assets/anguria-man-1.jpg", "assets/anguria-man-2.jpg", "assets/anguria-man-3.jpg"] } },
+        { id: "melagrana", name: "MELAGRANA", reading: "メラグラーナ", icons: {
+            GIRL:  ["assets/melagrana-girl-1.jpg", "assets/melagrana-girl-2.jpg", "assets/melagrana-girl-3.jpg"],
+            WOMAN: ["assets/melagrana-woman-1.jpg", "assets/melagrana-woman-2.jpg", "assets/melagrana-woman-3.jpg"],
+            BOY:   ["assets/melagrana-boy-1.jpg", "assets/melagrana-boy-2.jpg", "assets/melagrana-boy-3.jpg"],
+            MAN:   ["assets/melagrana-man-1.jpg", "assets/melagrana-man-2.jpg", "assets/melagrana-man-3.jpg"] } },
+        { id: "prugna",    name: "PRUGNA", reading: "プルーニャ",    icons: {
+            GIRL:  ["assets/prugna-girl-1.jpg", "assets/prugna-girl-2.jpg", "assets/prugna-girl-3.jpg"],
+            WOMAN: ["assets/prugna-woman-1.jpg", "assets/prugna-woman-2.jpg", "assets/prugna-woman-3.jpg"],
+            BOY:   ["assets/prugna-boy-1.jpg", "assets/prugna-boy-2.jpg", "assets/prugna-boy-3.jpg"],
+            MAN:   ["assets/prugna-man-1.jpg", "assets/prugna-man-2.jpg", "assets/prugna-man-3.jpg"] } },
+        { id: "cachi",     name: "CACHI", reading: "カーキ",     icons: {
+            GIRL:  ["assets/cachi-girl-1.jpg", "assets/cachi-girl-2.jpg", "assets/cachi-girl-3.jpg"],
+            WOMAN: ["assets/cachi-woman-1.jpg", "assets/cachi-woman-2.jpg", "assets/cachi-woman-3.jpg"],
+            BOY:   ["assets/cachi-boy-1.jpg", "assets/cachi-boy-2.jpg", "assets/cachi-boy-3.jpg"],
+            MAN:   ["assets/cachi-man-1.jpg", "assets/cachi-man-2.jpg", "assets/cachi-man-3.jpg"] } },
+        { id: "kiwi",      name: "KIWI", reading: "キーウィ",      icons: {
+            GIRL:  ["assets/kiwi-girl-1.jpg", "assets/kiwi-girl-2.jpg", "assets/kiwi-girl-3.jpg"],
+            WOMAN: ["assets/kiwi-woman-1.jpg", "assets/kiwi-woman-2.jpg", "assets/kiwi-woman-3.jpg"],
+            BOY:   ["assets/kiwi-boy-1.jpg", "assets/kiwi-boy-2.jpg", "assets/kiwi-boy-3.jpg"],
+            MAN:   ["assets/kiwi-man-1.jpg", "assets/kiwi-man-2.jpg", "assets/kiwi-man-3.jpg"] } }
+      ];
+      var DL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="M6 11l6 6 6-6" /><path d="M4 21h16" /></svg><span>DL</span>';
+      function openDolceWindow() {
+        var key = "dolce";
+        if (openWins[key]) { restoreWindow(openWins[key]); return; }
+        var win = createWindow(key, "dolce.zip", "DOLCE");
+        win.classList.add("win-dolce");
+        var body = win._body;
+        var name = document.createElement("div");
+        name.className = "detail-name";
+        name.textContent = "DOLCE";
+        var rule = document.createElement("div");
+        rule.className = "detail-rule";
+        body.appendChild(name); body.appendChild(rule);
+        /* terms of use, read before the folders: the NG / OK
+           labels stay as they are in every language, the lines
+           under them follow the UI language through data-i18n */
+        var terms = document.createElement("section");
+        terms.className = "dolce-terms";
+        var termsTitle = document.createElement("h3");
+        termsTitle.className = "dolce-terms-title";
+        termsTitle.textContent = T("dolceTermsTitle");
+        termsTitle.setAttribute("data-i18n", "dolceTermsTitle");
+        terms.appendChild(termsTitle);
+        [["NG", ["dolceTermsNg1", "dolceTermsNg2"]],
+         ["OK", ["dolceTermsOk1"]]].forEach(function (group) {
+          var label = document.createElement("div");
+          label.className = "dolce-terms-label";
+          label.textContent = group[0];
+          terms.appendChild(label);
+          var list = document.createElement("ul");
+          list.className = "dolce-terms-list";
+          group[1].forEach(function (key) {
+            var item = document.createElement("li");
+            item.textContent = T(key);
+            item.setAttribute("data-i18n", key);
+            list.appendChild(item);
+          });
+          terms.appendChild(list);
+        });
+        body.appendChild(terms);
+        var grid = document.createElement("div");
+        grid.className = "dolce-grid";
+        DOLCE_FRUITS.forEach(function (fruit) {
+          var folder = document.createElement("button");
+          folder.type = "button";
+          folder.className = "dolce-folder";
+          var pic = document.createElement("img");
+          pic.src = "assets/dolce-" + fruit.id + ".png";
+          pic.alt = "";
+          pic.loading = "lazy";
+          pic.decoding = "async";
+          var label = document.createElement("span");
+          label.className = "dolce-folder-name";
+          label.textContent = fruit.name;
+          folder.appendChild(pic); folder.appendChild(label);
+          folder.addEventListener("click", function () { openDolceFruitWindow(fruit); });
+          grid.appendChild(folder);
+        });
+        body.appendChild(grid);
+      }
+      function openDolceFruitWindow(fruit) {
+        var key = "dolce-" + fruit.id;
+        if (openWins[key]) { restoreWindow(openWins[key]); return; }
+        var win = createWindow(key, fruit.id + ".zip", fruit.name);
+        win.classList.add("win-dolce-fruit");
+        var body = win._body;
+        var head = document.createElement("div");
+        head.className = "dolce-fruit-head";
+        var pic = document.createElement("img");
+        pic.src = "assets/dolce-" + fruit.id + ".png";
+        pic.alt = "";
+        var name = document.createElement("div");
+        name.className = "detail-name";
+        name.textContent = fruit.name;
+        var reading = document.createElement("span");
+        reading.className = "dolce-fruit-reading";
+        reading.textContent = "- " + fruit.reading + " -";
+        name.appendChild(reading);
+        head.appendChild(pic); head.appendChild(name);
+        var rule = document.createElement("div");
+        rule.className = "detail-rule";
+        body.appendChild(head); body.appendChild(rule);
+        var hasIcons = DOLCE_SLOTS.some(function (slotName) {
+          return fruit.icons[slotName] && fruit.icons[slotName].length > 0;
+        });
+        if (hasIcons) {
+          DOLCE_SLOTS.forEach(function (slotName) {
+            var srcs = fruit.icons[slotName] || [];
+            if (!srcs.length) return;
+            var section = document.createElement("section");
+            section.className = "dolce-cat";
+            var heading = document.createElement("h3");
+            heading.className = "dolce-cat-name";
+            heading.textContent = slotName;
+            section.appendChild(heading);
+            var grid = document.createElement("div");
+            grid.className = "dolce-cat-grid";
+            srcs.forEach(function (src, i) {
+              var slot = document.createElement("div");
+              slot.className = "dolce-slot";
+              var frame = document.createElement("div");
+              frame.className = "dolce-slot-frame";
+              var img = document.createElement("img");
+              img.src = src;
+              img.alt = fruit.name + " " + slotName + " " + (i + 1);
+              img.loading = "lazy";
+              img.decoding = "async";
+              frame.appendChild(img);
+              var dl = document.createElement("a");
+              dl.className = "dl-btn";
+              dl.href = src;
+              dl.setAttribute("download", src.split("/").pop());
+              dl.innerHTML = DL_SVG;
+              dl.setAttribute("aria-label", fruit.name + " " + slotName + " " + (i + 1) + " DL");
+              slot.appendChild(frame); slot.appendChild(dl);
+              grid.appendChild(slot);
+            });
+            section.appendChild(grid);
+            body.appendChild(section);
+          });
+        } else {
+          var slots = document.createElement("div");
+          slots.className = "dolce-slots";
+          DOLCE_SLOTS.forEach(function (slotName) {
+            var slot = document.createElement("div");
+            slot.className = "dolce-slot";
+            var frame = document.createElement("div");
+            frame.className = "dolce-slot-frame";
+            var ph = document.createElement("span");
+            ph.className = "dolce-slot-ph";
+            ph.setAttribute("aria-hidden", "true");
+            ph.textContent = slotName;
+            frame.appendChild(ph);
+            var label = document.createElement("div");
+            label.className = "dolce-slot-name";
+            label.textContent = slotName;
+            var off = document.createElement("button");
+            off.type = "button";
+            off.className = "dl-btn";
+            off.disabled = true;
+            off.innerHTML = DL_SVG;
+            off.setAttribute("aria-label", fruit.name + " " + slotName + " DL");
+            slot.appendChild(frame); slot.appendChild(label); slot.appendChild(off);
+            slots.appendChild(slot);
+          });
+          body.appendChild(slots);
+        }
       }
 
       /* ---------- windows on the desktop ----------
@@ -5934,6 +6407,7 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
       })();
       var DEFAULT_GEOM = {
         folder: { l: 0.015, t: 0.02, w: 0.62, h: 0.78 },
+        dolce: { l: 0.015, t: 0.02, w: 0.62, h: 0.78 },
         gallery: { l: 0.015, t: 0.02, w: 0.62, h: 0.78 },
         player: { l: 0.652, t: 0.45, w: 0.34, h: 0.55 }
       };
