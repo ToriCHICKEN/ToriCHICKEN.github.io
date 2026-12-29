@@ -4220,6 +4220,46 @@
         .dicon-tile svg { width: 31px; height: 31px; }
         .dicon-note svg { width: 27px; height: 27px; }
       }
+
+      /* ---------- FINAL 15: ICON folder (DOLCE + 荒津会) ----------
+         The desktop's DOLCE folder becomes ICON, a plain folder
+         of folders in the same grammar: the shared water-glass
+         window, folder pictures with their names under them
+         (the .dolce-grid / .dolce-folder rules above), white
+         type directly on the glass. Inside sit DOLCE — its
+         window unchanged — and 荒津会, a distribution window
+         with the same terms of use and its icons in one grid
+         in the DOLCE shape. The ICON / DOLCE / 荒津会 lettering
+         is the same in every language. */
+      .win-icon { width: min(700px, calc(100% - 20px)); }
+      .win-aratsu { width: min(680px, calc(100% - 20px)); }
+      /* the folder picture itself, at the fruit stickers' size */
+      .icon-folder-pic { display: block; line-height: 0; }
+      .icon-folder-pic svg {
+        width: 92px; height: 92px; display: block;
+        filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .35));
+      }
+      .icon-folder:active svg { transform: scale(.96); }
+      @media (prefers-reduced-motion: reduce) {
+        .icon-folder:active svg { transform: none; }
+      }
+      /* the icon grid sits under the terms' hairline;
+         four across on desktop, back to the shared three
+         across on phones */
+      .aratsu-grid {
+        padding-top: 22px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      /* a heading inside the icon grid (the relatives' sets):
+         the category-name grammar, spanning the whole row */
+      .aratsu-head {
+        grid-column: 1 / -1;
+        margin: 12px 0 -8px;
+      }
+      @media (max-width: 640px) {
+        .icon-folder-pic svg { width: 76px; height: 76px; }
+        .aratsu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
     </style>
   </head>
   <body>
@@ -4448,7 +4488,9 @@
           repeat: ["リピート：オフ", "リピート：全曲リピート", "リピート：1曲リピート"],
           openFolderIcon: "CHARACTERSのフォルダを開く",
           openMusicIcon: "MUSICの窓を開く",
+          openIconIcon: "ICONのフォルダを開く",
           openDolceIcon: "DOLCEのフォルダを開く",
+          openAratsuIcon: "荒津会のフォルダを開く",
           dolceTermsTitle: "利用規約",
           dolceTermsNg1: "・画像を用いて新たにプロットを作る行為",
           dolceTermsNg2: "・自作発言",
@@ -4500,7 +4542,9 @@
           repeat: ["Repeat: off", "Repeat: all", "Repeat: one"],
           openFolderIcon: "Open the CHARACTERS folder",
           openMusicIcon: "Open the MUSIC window",
+          openIconIcon: "Open the ICON folder",
           openDolceIcon: "Open the DOLCE folder",
+          openAratsuIcon: "Open the 荒津会 folder",
           dolceTermsTitle: "Terms of Use",
           dolceTermsNg1: "・Creating a new plot using these images",
           dolceTermsNg2: "・Claiming them as your own work",
@@ -4552,7 +4596,9 @@
           repeat: ["반복: 끔", "반복: 전체 반복", "반복: 한 곡 반복"],
           openFolderIcon: "CHARACTERS 폴더 열기",
           openMusicIcon: "MUSIC 창 열기",
+          openIconIcon: "ICON 폴더 열기",
           openDolceIcon: "DOLCE 폴더 열기",
+          openAratsuIcon: "荒津会 폴더 열기",
           dolceTermsTitle: "이용 규약",
           dolceTermsNg1: "・이 이미지로 새 플롯을 만드는 행위",
           dolceTermsNg2: "・자작 발언",
@@ -5997,11 +6043,12 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
       /* returning to the entrance lives in the start menu now */
 
       /* ---------- desktop icons: one folder for the residents,
-         the music room direct, and the DOLCE folder ----------
+         the ICON folder, and the music room direct ----------
          Two steps, like a real PC: the folder window holds every
          resident's face icon; picking one opens that resident's own
-         record window. DOLCE works the same way one level deeper:
-         fruit folders inside, each opening its own window. */
+         record window. ICON works the same way one level deeper:
+         the DOLCE and 荒津会 folders inside, each opening its own
+         distribution window. */
       var NOTE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" /></svg>';
       var FOLDER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5A1.5 1.5 0 0 1 4 5h5l2 2.2h9A1.5 1.5 0 0 1 21.5 8.7V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18z" fill="#f6c453" stroke="#c07f13" stroke-width="1.1" /><path d="M2.5 9.5h19" stroke="#c07f13" stroke-width="1.1" /></svg>';
       function buildIcons() {
@@ -6039,17 +6086,17 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
         var d = document.createElement("button");
         d.type = "button";
         d.className = "dicon";
-        d.setAttribute("aria-label", T("openDolceIcon"));
-        d.setAttribute("data-i18n-aria", "openDolceIcon");
+        d.setAttribute("aria-label", T("openIconIcon"));
+        d.setAttribute("data-i18n-aria", "openIconIcon");
         var dtile = document.createElement("span");
         dtile.className = "dicon-tile";
         dtile.innerHTML = FOLDER_SVG;
         var dlabel = document.createElement("span");
         dlabel.className = "dicon-label";
-        dlabel.textContent = "DOLCE";
+        dlabel.textContent = "ICON";
         d.appendChild(dtile); d.appendChild(dlabel);
-        d.addEventListener("click", function () { openDolceWindow(); });
-        /* column order: CHARACTERS, DOLCE, then MUSIC under them */
+        d.addEventListener("click", function () { openIconWindow(); });
+        /* column order: CHARACTERS, ICON, then MUSIC under them */
         wrap.appendChild(d);
         wrap.appendChild(m);
       }
@@ -6186,21 +6233,11 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
             MAN:   ["assets/kiwi-man-1.jpg", "assets/kiwi-man-2.jpg", "assets/kiwi-man-3.jpg"] } }
       ];
       var DL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="M6 11l6 6 6-6" /><path d="M4 21h16" /></svg><span>DL</span>';
-      function openDolceWindow() {
-        var key = "dolce";
-        if (openWins[key]) { restoreWindow(openWins[key]); return; }
-        var win = createWindow(key, "dolce.zip", "DOLCE");
-        win.classList.add("win-dolce");
-        var body = win._body;
-        var name = document.createElement("div");
-        name.className = "detail-name";
-        name.textContent = "DOLCE";
-        var rule = document.createElement("div");
-        rule.className = "detail-rule";
-        body.appendChild(name); body.appendChild(rule);
-        /* terms of use, read before the folders: the NG / OK
-           labels stay as they are in every language, the lines
-           under them follow the UI language through data-i18n */
+      /* the terms of use shared by the distribution windows
+         (DOLCE and 荒津会): the NG / OK labels stay as they are
+         in every language, the lines under them follow the UI
+         language through data-i18n */
+      function buildTerms() {
         var terms = document.createElement("section");
         terms.className = "dolce-terms";
         var termsTitle = document.createElement("h3");
@@ -6224,7 +6261,22 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
           });
           terms.appendChild(list);
         });
-        body.appendChild(terms);
+        return terms;
+      }
+      function openDolceWindow() {
+        var key = "dolce";
+        if (openWins[key]) { restoreWindow(openWins[key]); return; }
+        var win = createWindow(key, "dolce.zip", "DOLCE");
+        win.classList.add("win-dolce");
+        var body = win._body;
+        var name = document.createElement("div");
+        name.className = "detail-name";
+        name.textContent = "DOLCE";
+        var rule = document.createElement("div");
+        rule.className = "detail-rule";
+        body.appendChild(name); body.appendChild(rule);
+        /* terms of use, read before the folders */
+        body.appendChild(buildTerms());
         var grid = document.createElement("div");
         grid.className = "dolce-grid";
         DOLCE_FRUITS.forEach(function (fruit) {
@@ -6332,6 +6384,134 @@ chinese exorcist style, dark fantasy taoist aesthetic`;
           });
           body.appendChild(slots);
         }
+      }
+
+      /* ---------- ICON: the distribution folders ----------
+         One folder per plot, pictured by the desktop's folder
+         picture with its name under it, in the fruit folders'
+         grid. DOLCE opens its window exactly as before; 荒津会
+         opens the same distribution shape with no icons in it
+         yet. The ICON / DOLCE / 荒津会 names are the same in
+         every language. */
+      function openIconWindow() {
+        var key = "icon";
+        if (openWins[key]) { restoreWindow(openWins[key]); return; }
+        var win = createWindow(key, "icon.zip", "ICON");
+        win.classList.add("win-icon");
+        var body = win._body;
+        var name = document.createElement("div");
+        name.className = "detail-name";
+        name.textContent = "ICON";
+        var rule = document.createElement("div");
+        rule.className = "detail-rule";
+        body.appendChild(name); body.appendChild(rule);
+        var grid = document.createElement("div");
+        grid.className = "dolce-grid";
+        [["DOLCE", "openDolceIcon", openDolceWindow],
+         ["荒津会", "openAratsuIcon", openAratsuWindow]].forEach(function (entry) {
+          var folder = document.createElement("button");
+          folder.type = "button";
+          folder.className = "dolce-folder icon-folder";
+          folder.setAttribute("aria-label", T(entry[1]));
+          folder.setAttribute("data-i18n-aria", entry[1]);
+          var pic = document.createElement("span");
+          pic.className = "icon-folder-pic";
+          pic.innerHTML = FOLDER_SVG;
+          var label = document.createElement("span");
+          label.className = "dolce-folder-name";
+          label.textContent = entry[0];
+          folder.appendChild(pic); folder.appendChild(label);
+          folder.addEventListener("click", entry[2]);
+          grid.appendChild(folder);
+        });
+        body.appendChild(grid);
+      }
+
+      /* ---------- 荒津会: talk-profile icons ----------
+         The distribution window in the DOLCE shape, without
+         subfolders or category headings: the same terms of use
+         at the top, then the icons themselves in one grid,
+         each a square frame over its own DL button. To publish
+         icons, drop the pictures into assets/ and add their
+         paths to the array below in display order — that alone
+         lines them up, each downloading under its file name. */
+      var ARATSU_ICONS = [
+        "assets/aratsukai-1.jpg", "assets/aratsukai-2.jpg",
+        "assets/aratsukai-3.jpg", "assets/aratsukai-4.jpg",
+        "assets/aratsukai-5.jpg", "assets/aratsukai-6.jpg",
+        "assets/aratsukai-7.jpg", "assets/aratsukai-8.jpg",
+        "assets/aratsukai-9.jpg", "assets/aratsukai-10.jpg",
+        "assets/aratsukai-11.jpg", "assets/aratsukai-12.jpg",
+        "assets/aratsukai-13.jpg", "assets/aratsukai-14.jpg",
+        "assets/aratsukai-15.jpg", "assets/aratsukai-16.jpg",
+        "assets/aratsukai-29.jpg", "assets/aratsukai-30.jpg",
+        "assets/aratsukai-31.jpg", "assets/aratsukai-32.jpg",
+        "assets/aratsukai-33.jpg", "assets/aratsukai-34.jpg",
+        "assets/aratsukai-35.jpg", "assets/aratsukai-36.jpg",
+        "assets/aratsukai-37.jpg", "assets/aratsukai-38.jpg",
+        "assets/aratsukai-39.jpg", "assets/aratsukai-40.jpg",
+        "assets/aratsukai-41.jpg", "assets/aratsukai-42.jpg",
+        "assets/aratsukai-43.jpg", "assets/aratsukai-44.jpg",
+        "assets/aratsukai-17.jpg", "assets/aratsukai-18.jpg",
+        "assets/aratsukai-19.jpg", "assets/aratsukai-20.jpg",
+        "assets/aratsukai-21.jpg", "assets/aratsukai-22.jpg",
+        "assets/aratsukai-23.jpg", "assets/aratsukai-24.jpg",
+        "assets/aratsukai-25.jpg", "assets/aratsukai-26.jpg",
+        "assets/aratsukai-27.jpg", "assets/aratsukai-28.jpg",
+        "assets/aratsukai-45.jpg", "assets/aratsukai-46.jpg",
+        "assets/aratsukai-47.jpg", "assets/aratsukai-48.jpg"
+      ];
+      function openAratsuWindow() {
+        var key = "aratsu";
+        if (openWins[key]) { restoreWindow(openWins[key]); return; }
+        var win = createWindow(key, "荒津会.zip", "荒津会");
+        win.classList.add("win-aratsu");
+        var body = win._body;
+        var name = document.createElement("div");
+        name.className = "detail-name";
+        name.textContent = "荒津会";
+        var rule = document.createElement("div");
+        rule.className = "detail-rule";
+        body.appendChild(name); body.appendChild(rule);
+        body.appendChild(buildTerms());
+        var grid = document.createElement("div");
+        grid.className = "dolce-cat-grid aratsu-grid";
+        /* the relatives' sets at the end, headed by whose
+           relative the {{user}} is; the heading text stays
+           untranslated in every language */
+        var ARATSU_HEADS = {
+          "assets/aratsukai-17.jpg": "錦の血縁{{user}}向け",
+          "assets/aratsukai-21.jpg": "澪司の血縁{{user}}向け",
+          "assets/aratsukai-25.jpg": "玄の血縁{{user}}向け",
+          "assets/aratsukai-45.jpg": "萌花の血縁{{user}}向け"
+        };
+        ARATSU_ICONS.forEach(function (src, i) {
+          if (ARATSU_HEADS[src]) {
+            var head = document.createElement("h3");
+            head.className = "dolce-cat-name aratsu-head";
+            head.textContent = ARATSU_HEADS[src];
+            grid.appendChild(head);
+          }
+          var slot = document.createElement("div");
+          slot.className = "dolce-slot";
+          var frame = document.createElement("div");
+          frame.className = "dolce-slot-frame";
+          var img = document.createElement("img");
+          img.src = src;
+          img.alt = "荒津会 " + (i + 1);
+          img.loading = "lazy";
+          img.decoding = "async";
+          frame.appendChild(img);
+          var dl = document.createElement("a");
+          dl.className = "dl-btn";
+          dl.href = src;
+          dl.setAttribute("download", src.split("/").pop());
+          dl.innerHTML = DL_SVG;
+          dl.setAttribute("aria-label", "荒津会 " + (i + 1) + " DL");
+          slot.appendChild(frame); slot.appendChild(dl);
+          grid.appendChild(slot);
+        });
+        body.appendChild(grid);
       }
 
       /* ---------- windows on the desktop ----------
